@@ -121,7 +121,7 @@ try {
   record('giscus 脚本随页面加载', withComments.includes('src="/giscus.js"'));
 
   // 正文与 Header 用同一套字体：两者都必须走 --font-sans，不再出现衬线正文。
-  const css = readFileSync(projectPath('public', 'styles.css'), 'utf8');
+  const css = readFileSync(projectPath('public', 'blog.css'), 'utf8');
   const ruleBody = (css.match(/\.post-content\s*\{[^}]*\}/) ?? [''])[0];
   const ruleHeader = (css.match(/\.post-content h2,\s*\.post-content h3\s*\{[^}]*\}/) ?? [''])[0];
   const ruleRoot = (css.match(/:root\s*\{[^}]*--font-sans[^}]*\}/) ?? [''])[0];
@@ -164,6 +164,19 @@ try {
   record('canonical 指向正式域名',
     html.includes('<link rel="canonical" href="https://naominet.dev/blog/self-check/" />'));
 
+  const essayPath = '/blog/' + encodeURIComponent('随笔') + '/';
+  const archive = readFileSync(projectPath('dist', 'blog', 'index.html'), 'utf8');
+  const essay = readFileSync(projectPath('dist', 'blog', '随笔', 'index.html'), 'utf8');
+  const essayCard = archive.match(/<article class="post-card">[\s\S]*?<\/article>/g)
+    ?.find((card) => card.includes('href="' + essayPath + '"'));
+  const essayItem = feed.match(/<item>[\s\S]*?<\/item>/g)?.find((item) => item.includes(essayPath));
+  const timestamp = '2026-10-25T13:51:37+08:00';
+  const dateMarkup = 'datetime="' + timestamp + '"';
+  record('随笔在文章、列表及订阅中使用首次发表时间',
+    essay.includes('property="article:published_time" content="' + timestamp + '"') &&
+    essay.includes(dateMarkup) && essayCard?.includes(dateMarkup) &&
+    essayItem?.includes('<pubDate>' + new Date(timestamp).toUTCString() + '</pubDate>'));
+
   // 只动 mtime、不动内容：发布时间必须保持不变。
   const hashBefore = createHash('sha256').update(readFileSync(fixturePath)).digest('hex');
   const timeBefore = readManifest()[fixtureName].modified;
@@ -173,6 +186,12 @@ try {
   const timeAfterMtime = readManifest()[fixtureName].modified;
   record('仅改动 mtime 时发布时间不变', timeBefore === timeAfterMtime,
     timeBefore + ' -> ' + timeAfterMtime);
+
+  writeFileSync(fixturePath, fixture.replaceAll('\n', '\r\n'), 'utf8');
+  build();
+  const afterCRLF = readManifest()[fixtureName];
+  record('切换换行符后日期和内容哈希保持不变',
+    afterCRLF.modified === timeBefore && afterCRLF.hash === hashBefore);
 
   // 内容变化后应改用新的修改时间。
   writeFileSync(fixturePath, fixture + '追加一行。\n', 'utf8');
