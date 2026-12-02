@@ -57,8 +57,9 @@ export async function writeImageBankPage(images) {
     : '<p class="empty-state">还没有图片。</p>';
 
   const content = `<main class="gallery-page">
-    <header class="journal-cover gallery-cover">
-      <div class="cover-caption"><h1>图床</h1><p>${pictures.length} 张图片</p></div>
+    <header class="page-heading">
+      <h1>图床</h1>
+      <p>${pictures.length} 张图片</p>
     </header>
     ${list}
   </main>`;

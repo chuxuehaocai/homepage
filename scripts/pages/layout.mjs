@@ -27,7 +27,7 @@ export function pageTemplate({ title, description, content, active = 'blog', can
     <link rel="stylesheet" href="/blog.css" />
     ${publishedTime ? '<script src="/giscus.js" defer></script>' : ''}
   </head>
-  <body>
+  <body data-section="${escapeAttribute(active)}">
     <header class="site-header">
       <div class="header-inner">
         <a class="site-brand" href="/"><img src="/avatar.png" width="32" height="32" alt="" />初雪</a>

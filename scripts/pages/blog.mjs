@@ -34,11 +34,9 @@ function archivePage(posts) {
     description: '初雪的文章与随笔。',
     canonicalPath: '/blog/',
     content: `<main class="blog-page">
-      <header class="journal-cover">
-        <div class="cover-caption">
-          <h1>初雪的手记</h1>
-          <a href="https://github.com/chuxuehaocai" class="author-handle">@chuxuehaocai</a>
-        </div>
+      <header class="page-heading">
+        <h1>初雪的手记</h1>
+        <a href="https://github.com/chuxuehaocai" class="author-handle">@chuxuehaocai</a>
       </header>
       <section aria-labelledby="recent-posts">
         <div class="section-heading"><h2 id="recent-posts">最近文章</h2><span>${posts.length} 篇</span></div>

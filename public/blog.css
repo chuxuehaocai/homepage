@@ -22,9 +22,39 @@ html {
 }
 
 body {
+  --day-art: url("/art/window.webp");
+  --backdrop-art: var(--day-art);
+  --backdrop-opacity: .48;
+  isolation: isolate;
   margin: 0;
   min-height: 100svh;
+  background: var(--background);
   font-family: var(--font-sans);
+}
+
+body[data-section="images"] { --day-art: url("/art/coast.webp"); }
+
+:root[data-theme="dark"] body {
+  --backdrop-art: url("/art/promenade.webp");
+  --backdrop-opacity: .26;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) body {
+    --backdrop-art: url("/art/promenade.webp");
+    --backdrop-opacity: .26;
+  }
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: var(--backdrop-art) 74% center / cover no-repeat;
+  opacity: var(--backdrop-opacity);
+  mask-image: linear-gradient(100deg, #0005, #0008 60%, #000);
 }
 
 a { color: var(--accent); text-underline-offset: .24em; }
@@ -94,31 +124,11 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   text-decoration-color: var(--accent);
 }
 
-.journal-cover {
-  --cover-art: url("/art/window.webp");
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  grid-template-areas: "title picture";
-  align-items: center;
-  gap: 1.5rem;
+.page-heading {
   margin-block: clamp(2rem, 4vw, 3rem);
 }
 
-.gallery-cover { --cover-art: url("/art/coast.webp"); }
-:root[data-theme="dark"] .journal-cover { --cover-art: url("/art/promenade.webp"); }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .journal-cover { --cover-art: url("/art/promenade.webp"); }
-}
-
-.journal-cover::before {
-  content: "";
-  grid-area: picture;
-  aspect-ratio: 2.35;
-  background: var(--cover-art) 72% 24% / cover no-repeat;
-}
-
-.cover-caption { grid-area: title; }
-.cover-caption h1 {
+.page-heading h1 {
   margin: 0 0 .55rem;
   font-size: clamp(1.85rem, 3.2vw, 2.65rem);
   font-weight: 620;
@@ -126,7 +136,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   line-height: 1.2;
 }
 
-.author-handle, .gallery-cover p { margin: 0; color: var(--muted); font-size: .875rem; }
+.author-handle, .page-heading p { margin: 0; color: var(--muted); font-size: .875rem; }
 .author-handle { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
 .section-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: .65rem; }
 .section-heading h2 { margin: 0; font-size: 1.12rem; font-weight: 620; }
@@ -165,13 +175,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 @media (max-width: 40rem) {
   .header-inner { min-height: 3.75rem; gap: .4rem; }
   .site-nav { gap: .65rem; }
-  .journal-cover {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "title" "picture";
-    gap: 1.15rem;
-    margin-block: 1.75rem;
-  }
-  .journal-cover::before { aspect-ratio: 2.7; background-position-y: 18%; }
+  .page-heading { margin-block: 1.75rem; }
+  body::before { mask-image: linear-gradient(145deg, #0008, #000b 45%, #0005); }
   .post-card { display: flex; flex-direction: column; align-items: stretch; gap: .45rem; padding-block: 1.2rem; }
   .post-card .post-meta { display: flex; gap: .25rem .9rem; text-align: left; }
 }
