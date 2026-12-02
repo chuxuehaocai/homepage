@@ -241,7 +241,7 @@ function renderInline(value) {
   };
 
   let html = source.replace(codePattern, (_, code) =>
-    hold('<code>' + escapeHtml(code) + '</code>', '\u0000'),
+    hold('<code>' + escapeHtml(code.replaceAll('\n', ' ')) + '</code>', '\u0000'),
   );
 
   // 写作时用 [<图片说明>] 占位，先整块保护起来，否则会被当成 HTML 标签吃掉。
@@ -271,6 +271,13 @@ function renderInline(value) {
   );
 
   html = escapeHtml(html);
+  html = html.replace(/(\\+|[ \t]*)\n/g, (_, ending) => {
+    if (ending.startsWith('\\')) {
+      const literal = '\\'.repeat(Math.floor(ending.length / 2));
+      return literal + (ending.length % 2 === 1 ? '<br />' : ' ');
+    }
+    return ending.endsWith('  ') ? '<br />' : ' ';
+  });
   html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   html = html.replace(/__([^_]+)__/g, '<strong>$1</strong>');
   html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
@@ -282,6 +289,10 @@ function renderInline(value) {
   });
 }
 
+function renderParagraph(lines) {
+  return '<p>' + renderInline(lines.join('\n').trimEnd()) + '</p>';
+}
+
 function renderQuoteText(texts) {
   const blocks = [];
   let paragraph = [];
@@ -289,7 +300,7 @@ function renderQuoteText(texts) {
 
   const flushParagraph = () => {
     if (paragraph.length) {
-      blocks.push('<p>' + renderInline(paragraph.join(' ')) + '</p>');
+      blocks.push(renderParagraph(paragraph));
       paragraph = [];
     }
   };
@@ -328,7 +339,7 @@ function renderQuoteText(texts) {
     }
 
     closeList();
-    paragraph.push(trimmed);
+    paragraph.push(text.trimStart());
   }
 
   flushParagraph();
@@ -392,7 +403,7 @@ export function renderMarkdown(source) {
 
   const flushParagraph = () => {
     if (paragraph.length) {
-      html.push('<p>' + renderInline(paragraph.join(' ')) + '</p>');
+      html.push(renderParagraph(paragraph));
       paragraph = [];
     }
   };
@@ -566,7 +577,7 @@ export function renderMarkdown(source) {
     }
 
     closeList();
-    paragraph.push(line.trim());
+    paragraph.push(line.trimStart());
   }
 
   if (rawBlock !== null) {

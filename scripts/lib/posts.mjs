@@ -44,22 +44,14 @@ function makeSlug(value) {
     .replace(/^-+|-+$/g, '');
 }
 
-function deriveDescription(content, fallback) {
-  for (const rawLine of String(content).split(/\r?\n/)) {
-    let line = rawLine.trim();
-
-    if (!line) continue;
-    if (/^(#{1,6}\s|!\[|<|\||-{3,}|`{3})/.test(line)) continue;
-
-    // 引用块里的文字照样可以当摘要，剥掉 > 标记即可。
-    line = line.replace(/^(?:>\s?)+/, '').trim();
-
-    const text = line
-      .replace(/<[^>]*>/g, ' ')
-      .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
-      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-      .replace(/[*_`]/g, '')
+function deriveDescription(html, fallback) {
+  const entities = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" };
+  for (const match of html.matchAll(/<(p|li)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
+    const text = match[2]
       .replace(/\s+/g, ' ')
+      .replace(/<br\b[^>]*>/g, '\n')
+      .replace(/<[^>]+>/g, '')
+      .replace(/&(amp|lt|gt|quot|#39);/g, (_, name) => entities[name])
       .trim();
 
     if (text) return truncateSummary(text, 120);
@@ -95,7 +87,6 @@ function parseFrontmatter(source, fileName) {
 
     return {
       title,
-      description: deriveDescription(content, title),
       slug,
       tags: [],
       source: content || body,
@@ -136,9 +127,6 @@ function parseFrontmatter(source, fileName) {
     ...metadata,
     title: String(metadata.title),
     summary: metadata.description ? String(metadata.description) : '',
-    description: metadata.description
-      ? String(metadata.description)
-      : deriveDescription(body, String(metadata.title)),
     slug,
     tags: Array.isArray(metadata.tags) ? metadata.tags : [],
     source: body,
@@ -310,6 +298,7 @@ export async function readPosts() {
     post.publishTimeSource = explicitTime ? 'frontmatter' : 'file';
     post.readingTime = Math.max(1, Math.ceil(words / 260));
     post.html = renderMarkdown(post.source);
+    post.description = post.summary || deriveDescription(post.html, post.title);
     posts.push(post);
   }
 

@@ -7,7 +7,7 @@ function navigationLink(href, label, current) {
 
 export function pageTemplate({ title, description, content, active = 'blog', canonicalPath, publishedTime }) {
   const canonicalUrl = escapeAttribute(siteUrl + canonicalPath);
-  const metaDescription = escapeAttribute(description);
+  const metaDescription = escapeAttribute(description.replaceAll('\n', ' '));
   return `<!doctype html>
 <html lang="zh-CN">
   <head>

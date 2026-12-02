@@ -23,7 +23,7 @@ function postCard(post) {
   return `<article class="post-card">
     ${postMeta(post)}
     <h3><a href="${path}">${escapeHtml(post.title)}</a></h3>
-    <p>${escapeHtml(post.description)}</p>
+    <p>${escapeHtml(post.description).replaceAll('\n', '<br />')}</p>
     ${tagsMarkup(post.tags)}
   </article>`;
 }

@@ -25,6 +25,18 @@ const fixture = [
   '',
   '# 构建自检',
   '',
+  '> “写给<a href="/blog/">世界</a>的信  ',
+  '寄给<a href="/blog/">世界</a>的一封信 & 问候”',
+  '',
+  '段落软换行',
+  '接在同一行。  ',
+  '这里另起一行。',
+  '',
+  '> <a href="/blog/">第一行  ',
+  '第二行\\',
+  '> 第三行  ',
+  '第四行</a>',
+  '',
   '<img src="images/ZkmDefault.png" alt="" align="center">',
   '',
   '![md 语法](images/ZkmCracked.png "标题")',
@@ -80,6 +92,10 @@ try {
   const body = html.slice(html.indexOf('post-content'), html.indexOf('</article>'));
   const imageCount = (body.match(/<img /g) ?? []).length;
 
+  record('引用内的同一链接保留四行文字',
+    body.includes('<blockquote><p><a href="/blog/">第一行<br />第二行<br />第三行<br />第四行</a></p></blockquote>'));
+  record('普通段落区分软换行和行尾双空格',
+    body.includes('<p>段落软换行 接在同一行。<br />这里另起一行。</p>'));
   record('`<img src="images/…" align="center">` 解析为居中图片',
     /class="post-image post-image--center" src="\/images\/ZkmDefault\.png"/.test(body));
   record('Markdown 图片语法与 title 正常',
@@ -166,6 +182,12 @@ try {
 
   const essayPath = '/blog/' + encodeURIComponent('随笔') + '/';
   const archive = readFileSync(projectPath('dist', 'blog', 'index.html'), 'utf8');
+  const fixtureCard = archive.match(/<article class="post-card">[\s\S]*?<\/article>/g)
+    ?.find((card) => card.includes('href="/blog/self-check/"'));
+  record('列表摘要保留整个开头段落、换行和行内链接文字',
+    fixtureCard?.includes('<p>“写给世界的信<br />寄给世界的一封信 &amp; 问候”</p>'));
+  record('文章元描述含完整纯文本摘要',
+    html.includes('<meta name="description" content="“写给世界的信 寄给世界的一封信 &amp; 问候”"'));
   const essay = readFileSync(projectPath('dist', 'blog', '随笔', 'index.html'), 'utf8');
   const essayCard = archive.match(/<article class="post-card">[\s\S]*?<\/article>/g)
     ?.find((card) => card.includes('href="' + essayPath + '"'));
