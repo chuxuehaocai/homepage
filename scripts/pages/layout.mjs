@@ -25,7 +25,6 @@ export function pageTemplate({ title, description, content, active = 'blog', can
     <title>${escapeHtml(title)}</title>
     <script src="/theme.js"></script>
     <link rel="stylesheet" href="/blog.css" />
-    <script src="/post-transition.js" defer></script>
     ${publishedTime ? '<script src="/giscus.js" defer></script>' : ''}
   </head>
   <body>

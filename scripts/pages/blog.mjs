@@ -22,7 +22,7 @@ function postCard(post) {
   const path = escapeAttribute(postPath(post));
   return `<article class="post-card">
     ${postMeta(post)}
-    <h3 data-post-path="${path}"><a href="${path}">${escapeHtml(post.title)}</a></h3>
+    <h3><a href="${path}">${escapeHtml(post.title)}</a></h3>
     <p>${escapeHtml(post.description)}</p>
     ${tagsMarkup(post.tags)}
   </article>`;
@@ -59,7 +59,7 @@ function articlePage(post) {
       <article>
         <header class="post-header">
           ${postMeta(post)}
-          <h1 data-post-path="${escapeAttribute(postPath(post))}">${escapeHtml(post.title)}</h1>
+          <h1>${escapeHtml(post.title)}</h1>
           ${post.summary ? `<p class="post-summary">${escapeHtml(post.summary)}</p>` : ''}
           ${tagsMarkup(post.tags)}
         </header>
