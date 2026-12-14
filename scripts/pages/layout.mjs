@@ -21,7 +21,7 @@ export function pageTemplate({ title, description, content, active = 'blog', can
     <meta property="og:type" content="${publishedTime ? 'article' : 'website'}" />
     ${publishedTime ? `<meta property="article:published_time" content="${escapeAttribute(publishedTime)}" />` : ''}
     <link rel="canonical" href="${canonicalUrl}" />
-    <link rel="alternate" type="application/rss+xml" title="${active === 'retro' ? 'RSS' : '初雪的手记'}" href="/feed.xml" />
+    ${active === 'retro' ? '' : '<link rel="alternate" type="application/rss+xml" title="初雪的手记" href="/feed.xml" />'}
     <title>${escapeHtml(title)}</title>
     <script src="/theme.js"></script>
     <link rel="stylesheet" href="/blog.css" />
@@ -43,7 +43,9 @@ export function pageTemplate({ title, description, content, active = 'blog', can
     </header>
     <div class="site-shell">
       ${content}
-      <footer class="site-footer"><a href="/feed.xml">订阅 RSS</a></footer>
+      <footer class="site-footer">${active === 'retro'
+        ? 'DMCA Takedown 邮件请发送到 <a href="mailto:chuxue@naominet.dev">chuxue@naominet.dev</a>。'
+        : '<a href="/feed.xml">订阅 RSS</a>'}</footer>
     </div>
   </body>
 </html>`;

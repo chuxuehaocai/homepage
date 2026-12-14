@@ -2,6 +2,7 @@ button { font: inherit; cursor: pointer; background: transparent; border: 0; col
 button:disabled { opacity: .45; cursor: default; }
 button:enabled:hover, button.held { background: var(--accent-soft); }
 main > section { margin-top: 2.25rem; }
+.site-footer { color: var(--muted); font-size: .9rem; line-height: 1.7; overflow-wrap: anywhere; }
 .games { margin-top: .75rem; border-top: 1px solid var(--line); }
 .game, #drop { width: 100%; display: grid; align-items: center; gap: 1rem; border-bottom: 1px solid var(--line); padding: 1.25rem .5rem; }
 .game { grid-template-columns: 2.5rem 1fr 1.25fr auto; text-align: left; color: var(--text); }
