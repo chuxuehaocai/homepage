@@ -107,6 +107,16 @@ try {
   record('软盘引导使用固定镜像路径，独立于内置 DOS 挂载', bootConfig.includes('boot c:\\diska.img') && !bootConfig.includes('imgmount'));
   const games = [...retro.matchAll(/data-file="([\w.-]+)"/g)].map(match => match[1]);
   record('游戏厅首屏不引入播放器、游戏包或模拟器', !/(?:src|href)="[^" ]*(?:player\.js|dosbox\.js|engines\.js|\.jsdos|\.nes|\.wasm|vendor\/\w+\.js)"/.test(retro));
+  const deployment = JSON.parse(readFileSync(projectPath('vercel.json'), 'utf8'));
+  const retroCspRules = deployment.headers.filter(({ headers }) => {
+    const csp = headers.find(({ key }) => key.toLowerCase() === 'content-security-policy')?.value ?? '';
+    return csp.includes("'wasm-unsafe-eval'") && csp.includes("worker-src 'self' blob:");
+  });
+  const retroSources = new Set(retroCspRules.map(({ source }) => source));
+  record('Retro CSP 覆盖带尾斜杠的入口路径',
+    retroSources.has('/retro/') || retroSources.has('/retro/(.*)'));
+  record('Retro CSP 覆盖不带尾斜杠的入口路径',
+    ['/retro', '/retro/:path*', '/retro/(.*)'].some(source => retroSources.has(source)));
   record('Freedoom 可从 DOS 清单启动', games.includes('freedoom.jsdos'));
   record('DOS 和 FC 均有多款内置游戏', ['.jsdos', '.nes'].every(ext => games.filter(name => name.endsWith(ext)).length >= 2));
   for (const name of games) {
