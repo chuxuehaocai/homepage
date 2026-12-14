@@ -37,7 +37,18 @@
     if (value) script.dataset[key] = value;
   }
 
-  mount.appendChild(script);
+  const load = () => {
+    script.dataset.theme = themeName(isDark());
+    mount.appendChild(script);
+  };
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      load();
+    }, { rootMargin: '160px' });
+    observer.observe(mount);
+  } else load();
 
   // 跟随站点的亮暗切换：giscus 只接受 postMessage 更新主题。
   const syncTheme = () => {

@@ -369,6 +369,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   background: var(--surface);
 }
 
+.image-card-preview img[data-src] { display: none; }
+.image-card-preview noscript { display: contents; }
 .image-card-preview img {
   width: 100%;
   height: 100%;

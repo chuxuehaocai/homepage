@@ -10,6 +10,8 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { NES } from 'jsnes';
+import { settings } from '../public/retro/dosbox.js';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const projectPath = (...parts) => join(projectRoot, ...parts);
@@ -87,6 +89,39 @@ writeFileSync(fixturePath, fixture, 'utf8');
 
 try {
   build();
+
+  const retro = readFileSync(projectPath('dist', 'retro', 'index.html'), 'utf8');
+  record('游戏厅标题独立且提供本地 ROM 入口', retro.includes('<title>复古游戏厅</title>') && retro.includes('accept=".nes"'));
+  const controls = {
+    boot: { value: 'dos' }, memory: { value: '16' }, cycles: { value: 'auto' }, blank: { checked: true },
+    floppyA: { files: [] }, floppyB: { files: [] }, files: { files: [] }, folder: { files: [] }, iso: { files: [] },
+  };
+  const [config, disk] = await settings({ elements: controls }).load();
+  record('DOSBox 生成 1.44 MB FAT12 软盘并挂载为 A 盘', config.includes('imgmount a') &&
+    disk.contents.length === 1474560 && disk.contents[510] === 85 && disk.contents[511] === 170 &&
+    [512, 5120].every(offset => disk.contents.slice(offset, offset + 3).join() === '240,255,255'));
+  controls.boot.value = 'floppy';
+  controls.floppyA.files.push(new File([disk.contents], 'my disk.img'));
+  const [bootConfig] = await settings({ elements: controls }).load();
+  record('软盘引导使用固定镜像路径，独立于内置 DOS 挂载', bootConfig.includes('boot c:\\diska.img') && !bootConfig.includes('imgmount'));
+  const games = [...retro.matchAll(/data-file="([\w.-]+)"/g)].map(match => match[1]);
+  record('游戏厅首屏不引入播放器、游戏包或模拟器', !/(?:src|href)="[^" ]*(?:player\.js|dosbox\.js|engines\.js|\.jsdos|\.nes|\.wasm|vendor\/\w+\.js)"/.test(retro));
+  record('Freedoom 可从 DOS 清单启动', games.includes('freedoom.jsdos'));
+  record('DOS 和 FC 均有多款内置游戏', ['.jsdos', '.nes'].every(ext => games.filter(name => name.endsWith(ext)).length >= 2));
+  for (const name of games) {
+    const bytes = readFileSync(projectPath('dist', 'retro', 'games', name));
+    if (name === 'freedoom.jsdos') {
+      record('Freedoom 含引擎、关卡和许可文件', ['.jsdos/dosbox.conf', 'BOOM.EXE', 'CWSDPMI.EXE', 'DOOM.WAD', 'freedoom/COPYING.txt'].every(path => bytes.includes(path)));
+    } else if (name.endsWith('.jsdos')) {
+      record(name + ' 含启动配置', bytes.includes('.jsdos/dosbox.conf') && bytes.includes('GAME.COM'));
+    } else {
+      let colors;
+      const nes = new NES({ onFrame: frame => { colors = new Set(frame).size; } });
+      nes.loadROM(bytes);
+      for (let i = 0; i < 30; i++) nes.frame();
+      record(name + ' 能渲染游戏画面', colors > 3);
+    }
+  }
 
   const html = readFileSync(projectPath('dist', 'blog', 'self-check', 'index.html'), 'utf8');
   const body = html.slice(html.indexOf('post-content'), html.indexOf('</article>'));

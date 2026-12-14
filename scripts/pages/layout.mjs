@@ -21,20 +21,22 @@ export function pageTemplate({ title, description, content, active = 'blog', can
     <meta property="og:type" content="${publishedTime ? 'article' : 'website'}" />
     ${publishedTime ? `<meta property="article:published_time" content="${escapeAttribute(publishedTime)}" />` : ''}
     <link rel="canonical" href="${canonicalUrl}" />
-    <link rel="alternate" type="application/rss+xml" title="初雪的手记" href="/feed.xml" />
+    <link rel="alternate" type="application/rss+xml" title="${active === 'retro' ? 'RSS' : '初雪的手记'}" href="/feed.xml" />
     <title>${escapeHtml(title)}</title>
     <script src="/theme.js"></script>
     <link rel="stylesheet" href="/blog.css" />
+    ${active === 'retro' ? '<link rel="stylesheet" href="/retro/retro.css" /><script type="module" src="/retro/launcher.js"></script>' : ''}
     ${publishedTime ? '<script src="/giscus.js" defer></script>' : ''}
   </head>
   <body data-section="${escapeAttribute(active)}">
     <header class="site-header">
       <div class="header-inner">
-        <a class="site-brand" href="/"><img src="/avatar.png" width="32" height="32" alt="" />初雪</a>
+        <a class="site-brand" href="/"><img src="/avatar.png" width="32" height="32" alt="" />${active === 'retro' ? 'Retro' : '初雪'}</a>
         <nav class="site-nav" aria-label="主导航">
           ${navigationLink('/', '首页', false)}
           ${navigationLink('/blog/', '文章', active === 'blog' && !publishedTime)}
           ${navigationLink('/images/', '图床', active === 'images')}
+          ${navigationLink('/retro/', '游戏', active === 'retro')}
         </nav>
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换主题"></button>
       </div>

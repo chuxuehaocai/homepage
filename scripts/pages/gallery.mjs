@@ -37,7 +37,8 @@ function imageCard(image) {
 
   return '<figure class="image-card">' +
     '<a class="image-card-preview" href="' + escapeAttribute(url) + '">' +
-    '<img src="' + escapeAttribute(url) + '" alt="' + escapeAttribute(image.relativePath) + '" loading="lazy" decoding="async" />' +
+    '<img data-src="' + escapeAttribute(url) + '" alt="' + escapeAttribute(image.relativePath) + '" loading="lazy" decoding="async" />' +
+    '<noscript><img src="' + escapeAttribute(url) + '" alt="' + escapeAttribute(image.relativePath) + '" loading="lazy" /></noscript>' +
     '</a>' +
     '<figcaption>' +
     '<span class="image-card-name">' + escapeHtml(image.relativePath) + '</span>' +
@@ -53,7 +54,7 @@ export async function writeImageBankPage(images) {
   );
 
   const list = pictures.length
-    ? '<div class="image-bank">\n' + pictures.map(imageCard).join('\n') + '\n</div>'
+    ? '<div class="image-bank">\n' + pictures.map(imageCard).join('\n') + '\n</div><script src="/gallery.js" defer></script>'
     : '<p class="empty-state">还没有图片。</p>';
 
   const content = `<main class="gallery-page">

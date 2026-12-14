@@ -7,6 +7,7 @@ import { imageBankDirectory, outputDirectory, sourceDirectory, warnings } from '
 import { writeBlog } from './pages/blog.mjs';
 import { writeFeed } from './pages/feed.mjs';
 import { writeImageBankPage } from './pages/gallery.mjs';
+import { writeRetro } from './pages/retro.mjs';
 
 const sourceStats = await stat(sourceDirectory).catch(() => null);
 
@@ -28,7 +29,7 @@ const posts = await readPosts();
 
 await resolveGiscusCategory();
 warnMissingImages(posts, images, publicFiles);
-await Promise.all([writeBlog(posts), writeImageBankPage(images), writeFeed(posts)]);
+await Promise.all([writeBlog(posts), writeImageBankPage(images), writeFeed(posts), writeRetro()]);
 
 console.log('Copied ' + sourceDirectory + ' to ' + outputDirectory);
 console.log('Built ' + posts.length + ' posts and ' + images.length + ' image-bank files');

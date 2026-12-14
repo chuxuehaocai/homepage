@@ -11,5 +11,9 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "dependencies": {
+    "emulators": "8.5.3",
+    "jsnes": "3.1.0"
   }
 }
