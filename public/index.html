@@ -3,85 +3,41 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f7f7f4" />
-    <meta
-      property="og:image"
-      content="/avatar.png"
-    />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="初雪（chuxuehaocai）的个人主页、手记、图床与复古游戏厅。" />
+    <meta property="og:image" content="/avatar.png" />
     <title>初雪 — chuxuehaocai</title>
-    <script src="/theme.js"></script>
     <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/motion.js"></script>
   </head>
-  <body class="home">
-    <button class="theme-toggle" id="theme-toggle" type="button">
-      <svg
-        class="theme-icon theme-icon--moon"
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        width="19"
-        height="19"
-      >
-        <path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z" />
-      </svg>
-      <svg
-        class="theme-icon theme-icon--sun"
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        width="19"
-        height="19"
-      >
-        <circle cx="12" cy="12" r="3.7" />
-        <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42" />
-      </svg>
-    </button>
+  <body>
+    <header>
+      <nav aria-label="主导航" lang="en">
+        <a href="/blog/">Blog</a>
+        <a href="/images/">Gallery</a>
+        <a href="/retro/">Retro</a>
+        <a href="https://status.naominet.dev/" target="_blank" rel="noopener noreferrer">
+          Status<svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M2 14 14 2M2 2H14V14" /></svg>
+        </a>
+      </nav>
+    </header>
 
-    <main class="page">
-      <article class="profile" aria-labelledby="profile-name">
-        <header class="identity">
-          <img
-            class="avatar"
-            src="/avatar.png"
-            alt=""
-            width="60"
-            height="60"
-            decoding="async"
-            fetchpriority="high"
-          />
-          <div>
-            <h1 id="profile-name">初雪</h1>
-            <div class="identity-meta">
-              <a
-                class="handle"
-                href="https://github.com/chuxuehaocai"
-                target="_blank"
-                rel="noreferrer"
-              >@chuxuehaocai</a>
-              <span>Empty Sekai</span>
-            </div>
-          </div>
-        </header>
-
-        <p class="lead" lang="en">Please, Forgive me and “Purple”</p>
-
-        <div class="about">
-          <p>
-            我是 chuxuehaocai。<br />
-            我怎么样取决于你，而不是我。<br />
-            你觉得我怎么样，我就是怎么样的。
-          </p>
-        </div>
-
-        <nav class="links" aria-label="外部链接">
-          <a href="https://github.com/chuxuehaocai" target="_blank" rel="noreferrer">
-            GitHub
-          </a>
-          <a href="/blog/">
-            Blog
-          </a>
-          <a href="/retro/">Retro</a>
-        </nav>
-      </article>
+    <main aria-label="个人简介">
+      <p lang="ja"><img class="signature" src="/art/signature.svg" width="1020" height="144" alt="いたいのいたいのとんでいけ" /></p>
+      <p class="about">
+        我是 chuxuehaocai。<br />
+        我怎么样取决于你，而不是我。<br />
+        你觉得我怎么样，我就是怎么样的。
+      </p>
+      <a class="github" href="https://github.com/chuxuehaocai" target="_blank" rel="noopener noreferrer">
+        GitHub
+        <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M2 14 14 2M2 2H14V14" /></svg>
+      </a>
+      <div class="drawing" aria-hidden="true">
+        <img src="/art/orbit.svg" width="760" height="620" alt="" />
+      </div>
     </main>
+    <div class="reticle" aria-hidden="true" hidden></div>
   </body>
 </html>

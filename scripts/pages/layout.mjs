@@ -37,6 +37,7 @@ export function pageTemplate({ title, description, content, active = 'blog', can
           ${navigationLink('/blog/', '文章', active === 'blog' && !publishedTime)}
           ${navigationLink('/images/', '图床', active === 'images')}
           ${navigationLink('/retro/', '游戏', active === 'retro')}
+          <a href="https://status.naominet.dev/" target="_blank" rel="noopener noreferrer">状态<span aria-hidden="true">↗</span></a>
         </nav>
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换主题"></button>
       </div>

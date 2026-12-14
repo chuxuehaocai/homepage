@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 144" fill="none" stroke="#79aaff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+  <title>いたいのいたいのとんでいけ</title>
+  <defs>
+    <g id="itai">
+      <!-- い -->
+      <path d="M5 16C7 21 1 41 11 54Q16 61 18 53L28 37M44 15Q58 21 59 37"/>
+      <!-- た -->
+      <path d="M72 23Q80 26 106 15M95 4C96 17 82 51 77 63M107 29Q117 24 128 26L119 33M101 45C95 55 111 59 130 55"/>
+      <!-- い -->
+      <path d="M148 15C147 26 141 42 153 54Q156 58 158 52L169 36M186 16Q198 22 200 37"/>
+      <!-- の -->
+      <path d="M245 15C245 32 224 63 218 48 207 20 260-1 269 25Q277 48 240 59"/>
+    </g>
+  </defs>
+  <g transform="translate(34 56) rotate(-2.7) skewX(-12)">
+    <use href="#itai"/>
+    <use href="#itai" transform="translate(285 3) rotate(.8) scale(.985 .98)"/>
+    <!-- とんでいけ -->
+    <g transform="translate(573 9)">
+      <path d="M11 0Q11 16 20 28M48 12C32 20-12 42 7 55Q17 62 54 54"/>
+      <path d="M101-4 67 58C73 43 101 13 98 39S111 64 132 31"/>
+      <path d="M140 14Q149 16 195 6C167 17 144 50 187 58M183 22l6 7M193 17l6 6"/>
+      <path d="M216 8C216 25 211 37 223 48Q226 51 228 44L239 28M255 8Q271 15 271 30"/>
+      <path d="M293 1C291 14 282 34 291 53L301 31M312 21Q325 23 359 13M337-5C341 23 345 50 314 66"/>
+    </g>
+    <path d="M-13 82Q409 55 982 68" stroke-width="1.9"/>
+  </g>
+</svg>

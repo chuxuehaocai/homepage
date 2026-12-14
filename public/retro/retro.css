@@ -87,6 +87,5 @@ canvas { display: block; width: 100%; aspect-ratio: 4/3; max-height: 60dvh; obje
   canvas { max-height: max(38dvh, calc(95dvh - 19rem)); }
 }
 @media (max-width: 23rem) {
-  .site-brand { font-size: 0; }
   #pad button { min-width: 2.25rem; padding-inline: .3rem; }
 }

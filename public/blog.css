@@ -82,8 +82,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .site-brand img { border-radius: 50%; }
 .site-nav { display: flex; align-items: center; gap: .85rem; }
 .site-nav a {
-  display: grid;
+  display: flex;
   align-items: center;
+  white-space: nowrap;
   min-height: 2.75rem;
   color: var(--muted);
   font-size: .9rem;
@@ -150,6 +151,12 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   .page-heading { margin-block: 1.75rem; }
   .post-card { display: flex; flex-direction: column; align-items: stretch; gap: .45rem; padding-block: 1.2rem; }
   .post-card .post-meta { display: flex; gap: .25rem .9rem; text-align: left; }
+}
+
+@media (max-width: 25rem) {
+  .header-inner { width: calc(100% - 1.75rem); }
+  .site-brand { font-size: 0; gap: 0; }
+  .site-nav { gap: .55rem; }
 }
 
 .post-content {
