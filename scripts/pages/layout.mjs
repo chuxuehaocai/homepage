@@ -2,7 +2,7 @@ import { escapeAttribute, escapeHtml } from '../lib/html.mjs';
 import { siteUrl } from '../lib/site.mjs';
 
 function navigationLink(href, label, current) {
-  return `<a href="${href}"${current ? ' aria-current="page"' : ''}>${label}</a>`;
+  return `<a href="${href}"${current ? ` aria-current="${current}"` : ''}>${label}</a>`;
 }
 
 export function pageTemplate({ title, description, content, active = 'blog', canonicalPath, publishedTime }) {
@@ -13,8 +13,8 @@ export function pageTemplate({ title, description, content, active = 'blog', can
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f5f8fc" data-light="#f5f8fc" data-dark="#111824" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#030205" data-light="#fafafa" data-dark="#030205" />
     <meta name="description" content="${metaDescription}" />
     <meta property="og:title" content="${escapeAttribute(title)}" />
     <meta property="og:description" content="${metaDescription}" />
@@ -33,10 +33,10 @@ export function pageTemplate({ title, description, content, active = 'blog', can
       <div class="header-inner">
         <a class="site-brand" href="/"><img src="/avatar.png" width="32" height="32" alt="返回首页" /></a>
         <nav class="site-nav" aria-label="主导航">
-          ${navigationLink('/', '首页', false)}
-          ${navigationLink('/blog/', '文章', active === 'blog' && !publishedTime)}
-          ${navigationLink('/images/', '图床', active === 'images')}
-          ${navigationLink('/retro/', '游戏', active === 'retro')}
+          ${navigationLink('/', '首页')}
+          ${navigationLink('/blog/', '文章', active === 'blog' && (publishedTime ? 'location' : 'page'))}
+          ${navigationLink('/images/', '图床', active === 'images' && 'page')}
+          ${navigationLink('/retro/', '游戏', active === 'retro' && 'page')}
           <a href="https://status.naominet.dev/" target="_blank" rel="noopener noreferrer">状态<span aria-hidden="true">↗</span></a>
         </nav>
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换主题"></button>
@@ -46,7 +46,9 @@ export function pageTemplate({ title, description, content, active = 'blog', can
       ${content}
       <footer class="site-footer">${active === 'retro'
         ? 'DMCA Takedown 邮件请发送到 <a href="mailto:chuxue@naominet.dev">chuxue@naominet.dev</a>。'
-        : '<a href="/feed.xml">订阅 RSS</a>'}</footer>
+        : '<a href="/feed.xml">订阅 RSS</a>'}
+        ${active === 'blog' && !publishedTime ? '<a href="https://github.com/chuxuehaocai" class="author-handle">@chuxuehaocai <span aria-hidden="true">↗</span></a>' : ''}
+      </footer>
     </div>
   </body>
 </html>`;

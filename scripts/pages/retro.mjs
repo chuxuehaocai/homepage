@@ -27,8 +27,8 @@ function card([file, title, english, hint]) {
   </button>`;
 }
 
-const content = `<main aria-label="游戏列表">
-  <section><div class="section-heading"><h2>DOS</h2><span>js-dos</span></div>
+const content = `<main class="arcade" aria-label="游戏列表">
+  <section class="dos"><div class="section-heading"><h2>DOS</h2><span>js-dos</span></div>
     <div class="games">${games.filter(([file]) => file.endsWith('.jsdos')).map(card).join('')}</div>
     <form id="machine">
       <div class="machine-row"><div><strong>DOSBox</strong><p>进入 DOS 命令行，或挂载本地磁盘。</p></div>
@@ -51,7 +51,7 @@ const content = `<main aria-label="游戏列表">
       <p role="alert" id="setup-error"></p>
     </form>
   </section>
-  <section><div class="section-heading"><h2>FC</h2><span>JSNES</span></div>
+  <section class="fc"><div class="section-heading"><h2>FC</h2><span>JSNES</span></div>
     <div class="games">${games.filter(([file]) => file.endsWith('.nes')).map(card).join('')}</div>
     <div id="drop"><div><strong>我的 FC 卡带</strong><p>拖入或选择 .nes 文件，仅在本机运行。</p></div>
       <input hidden type="file" id="rom" accept=".nes" /><button id="choose">选择 ROM</button>

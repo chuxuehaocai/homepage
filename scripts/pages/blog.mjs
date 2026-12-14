@@ -22,7 +22,7 @@ function postCard(post) {
   const path = escapeAttribute(postPath(post));
   return `<article class="post-card">
     ${postMeta(post)}
-    <h3><a href="${path}">${escapeHtml(post.title)}</a></h3>
+    <h2><a href="${path}">${escapeHtml(post.title)}</a></h2>
     <p>${escapeHtml(post.description).replaceAll('\n', '<br />')}</p>
     ${tagsMarkup(post.tags)}
   </article>`;
@@ -33,15 +33,8 @@ function archivePage(posts) {
     title: '初雪的手记',
     description: '初雪的文章与随笔。',
     canonicalPath: '/blog/',
-    content: `<main class="blog-page">
-      <header class="page-heading">
-        <h1>初雪的手记</h1>
-        <a href="https://github.com/chuxuehaocai" class="author-handle">@chuxuehaocai</a>
-      </header>
-      <section aria-labelledby="recent-posts">
-        <div class="section-heading"><h2 id="recent-posts">最近文章</h2><span>${posts.length} 篇</span></div>
-        ${posts.length ? `<div class="post-list">${posts.map(postCard).join('\n')}</div>` : '<p class="empty-state">还没有文章。</p>'}
-      </section>
+    content: `<main class="blog-page" aria-label="最近文章">
+      ${posts.length ? `<div class="post-list">${posts.map(postCard).join('\n')}</div>` : '<p class="empty-state">还没有文章。</p>'}
     </main>`,
   });
 }
@@ -53,7 +46,7 @@ function articlePage(post) {
     canonicalPath: postPath(post),
     publishedTime: post.iso,
     content: `<main class="post-page">
-      <a class="back-link" href="/blog/">返回文章列表</a>
+      <a class="back-link" href="/blog/"><span aria-hidden="true">←</span> 返回文章列表</a>
       <article>
         <header class="post-header">
           ${postMeta(post)}

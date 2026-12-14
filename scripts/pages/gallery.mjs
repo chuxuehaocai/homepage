@@ -41,8 +41,9 @@ function imageCard(image) {
     '<noscript><img src="' + escapeAttribute(url) + '" alt="' + escapeAttribute(image.relativePath) + '" loading="lazy" /></noscript>' +
     '</a>' +
     '<figcaption>' +
-    '<span class="image-card-name">' + escapeHtml(image.relativePath) + '</span>' +
-    '<span class="image-card-meta">' + formatFileSize(image.size) + ' · ' + escapeHtml(url) + '</span>' +
+    '<span class="image-card-name">' + escapeHtml(image.name) + '</span>' +
+    '<span class="image-card-meta">' + formatFileSize(image.size) + '</span>' +
+    '<span class="image-card-path">' + escapeHtml(url) + '</span>' +
     '<details><summary>引用代码</summary>' +
     '<code class="image-card-snippet">' + escapeHtml(reference) + '</code></details>' +
     '</figcaption>' +
@@ -58,13 +59,7 @@ export async function writeImageBankPage(images) {
     ? '<div class="image-bank">\n' + pictures.map(imageCard).join('\n') + '\n</div><script src="/gallery.js" defer></script>'
     : '<p class="empty-state">还没有图片。</p>';
 
-  const content = `<main class="gallery-page">
-    <header class="page-heading">
-      <h1>图床</h1>
-      <p>${pictures.length} 张图片</p>
-    </header>
-    ${list}
-  </main>`;
+  const content = `<main class="gallery-page" aria-label="图床">${list}</main>`;
 
   await mkdir(join(outputDirectory, 'images'), { recursive: true });
   await writeFile(
