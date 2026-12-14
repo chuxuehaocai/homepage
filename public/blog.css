@@ -22,39 +22,11 @@ html {
 }
 
 body {
-  --day-art: url("/art/window.webp");
-  --backdrop-art: var(--day-art);
-  --backdrop-opacity: .48;
   isolation: isolate;
   margin: 0;
   min-height: 100svh;
   background: var(--background);
   font-family: var(--font-sans);
-}
-
-body[data-section="images"] { --day-art: url("/art/coast.webp"); }
-
-:root[data-theme="dark"] body {
-  --backdrop-art: url("/art/promenade.webp");
-  --backdrop-opacity: .26;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) body {
-    --backdrop-art: url("/art/promenade.webp");
-    --backdrop-opacity: .26;
-  }
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  z-index: -1;
-  inset: 0;
-  pointer-events: none;
-  background: var(--backdrop-art) 74% center / cover no-repeat;
-  opacity: var(--backdrop-opacity);
-  mask-image: linear-gradient(100deg, #0005, #0008 60%, #000);
 }
 
 a { color: var(--accent); text-underline-offset: .24em; }
@@ -176,7 +148,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   .header-inner { min-height: 3.75rem; gap: .4rem; }
   .site-nav { gap: .65rem; }
   .page-heading { margin-block: 1.75rem; }
-  body::before { mask-image: linear-gradient(145deg, #0008, #000b 45%, #0005); }
   .post-card { display: flex; flex-direction: column; align-items: stretch; gap: .45rem; padding-block: 1.2rem; }
   .post-card .post-meta { display: flex; gap: .25rem .9rem; text-align: left; }
 }
