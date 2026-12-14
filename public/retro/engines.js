@@ -59,6 +59,7 @@ export async function fc(bytes, ctx, audio, fail) {
     throw new Error('无法读取卡带，请选择完整、未压缩的 .nes 文件。');
   }
   const { default: { NES } } = await import('./vendor/jsnes.js');
+  const { createCheats, mountCheats } = await import('./cheats.js');
   const keys = { KeyX: 0, KeyZ: 1, ShiftRight: 2, ShiftLeft: 2, Enter: 3, ArrowUp: 4, ArrowDown: 5, ArrowLeft: 6, ArrowRight: 7 };
   ctx.canvas.width = 256;
   ctx.canvas.height = 240;
@@ -83,6 +84,7 @@ export async function fc(bytes, ctx, audio, fail) {
   });
   try { nes.loadROM(bytes); }
   catch { throw new Error('无法载入此卡带，请检查 ROM 格式或芯片兼容性。'); }
+  const cheats = createCheats(nes);
   // A short tap can start and finish between two frames. Let the console
   // sample every press at least once before releasing it.
   const pressed = new Set();
@@ -92,6 +94,7 @@ export async function fc(bytes, ctx, audio, fail) {
     next = Math.max(next ?? now, now - 50);
     try {
       while (now >= next) {
+        cheats.beforeFrame();
         nes.frame();
         for (const button of releases) nes.buttonUp(1, button);
         releases.clear();
@@ -104,6 +107,7 @@ export async function fc(bytes, ctx, audio, fail) {
   id = requestAnimationFrame(tick);
   return {
     keys,
+    mountCheats: (panel, game) => mountCheats(panel, game, cheats),
     input(key, down) {
       const button = keys[key];
       if (down) {

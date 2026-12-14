@@ -37,6 +37,16 @@ dialog.machine { width: min(50rem, 100%); }
 #swap-form input { flex: 1; min-width: 0; }
 #command input, #export select { flex: 1; min-width: 0; font-family: monospace; }
 #browse { margin-left: auto; }
+#cheats { margin-top: .75rem; border-top: 1px solid var(--line); padding-top: .75rem; }
+#cheats summary { color: var(--accent); }
+#cheats form, #cheats li { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+#cheats form { margin-top: .5rem; }
+#cheats form input { background: var(--surface); border: 1px solid var(--line); min-width: 0; flex: 1; padding: .5rem; font-size: 1rem; }
+#cheats ul { padding: 0; margin: 0; }
+#cheats li { border-bottom: 1px solid var(--line); }
+#cheats label { font: 1rem monospace; color: var(--text); cursor: pointer; padding-block: .6rem; }
+#cheats p { margin: .4rem 0 0; }
+#cheats [role=alert] { color: light-dark(#a12331, #ffaca9); }
 details { margin-top: 1.5rem; }
 summary { cursor: pointer; width: fit-content; }
 body:has(dialog[open]) { overflow: hidden; }

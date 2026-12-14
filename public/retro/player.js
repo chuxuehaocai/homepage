@@ -20,6 +20,7 @@ function release() {
 for (const event of ['keydown', 'keyup']) {
   window.addEventListener(event, e => {
     if (!session?.engine || e.metaKey || !(e.code in session.engine.keys)) return;
+    if (e.type === 'keydown' && e.target.closest('#cheats')) return;
     if (current.machine || current.keyboard) {
       if (e.type === 'keydown' && (!e.target.matches('canvas') || session.typing)) return;
     } else if (e.altKey || e.ctrlKey) return;
@@ -74,6 +75,7 @@ function stop() {
   if (!run) return;
   run.stopped = true;
   run.controller.abort();
+  run.unmountCheats?.();
   run.engine?.stop();
   run.audio?.close();
 }
@@ -130,6 +132,10 @@ export async function start(game) {
   canvas.focus();
   function fail(message) {
     if (session !== run) return;
+    if (game.cheats && [...game.cheats.values()].some(entry => entry.enabled)) {
+      for (const entry of game.cheats.values()) entry.enabled = false;
+      message = '卡带运行出错，已停用金手指。请点击重来。';
+    }
     stop();
     $('#console-tools').hidden = true;
     status.textContent = message;
@@ -153,6 +159,7 @@ export async function start(game) {
     const engine = await (isDos ? dos : fc)(bytes, canvas.getContext('2d'), run.audio, fail, game.keyboard);
     if (session !== run) return engine.stop();
     run.engine = engine;
+    if (engine.mountCheats) run.unmountCheats = engine.mountCheats($('#cheats'), game);
     if (game.machine) {
       game.connect(run, canvas, dialog, game.machine);
       $('#console-tools').hidden = false;

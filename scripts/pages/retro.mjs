@@ -71,6 +71,15 @@ const content = `<main aria-label="游戏列表">
   <div class="screen"><canvas width="256" height="240" tabindex="0" aria-label="游戏画面"></canvas><div id="status" role="status"></div></div>
   <p id="guide"></p>
   <div id="pad" aria-label="触屏手柄"></div>
+  <details id="cheats" hidden>
+    <summary>金手指</summary>
+    <form><input aria-label="金手指代码" placeholder="Game Genie 或 地址:数值" maxlength="16" autocomplete="off" spellcheck="false" required /><button>添加</button></form>
+    <div role="alert"></div>
+    <button class="example" hidden></button>
+    <ul></ul>
+    <p>支持 6 或 8 位 Game Genie 码、十六进制 AAAA:VV、AAAA:VV?CC 和 AAAA-01-VV。CC 为要匹配的原值。</p>
+    <p>重来保留代码，关闭后清空。停用会停止修改，已改变的数值可能需要重来才能恢复。</p>
+  </details>
   <div id="console-tools" hidden>
     <form id="command"><input aria-label="发送到 DOS 的键盘输入" placeholder="输入命令，如 DIR A:，回车发送" maxlength="126" autocomplete="off" autocapitalize="off" spellcheck="false" /><button>发送</button></form>
     <div class="console-actions"><button id="esc">Esc</button><button id="full">全屏</button><button id="swap">换盘</button><button id="browse">导出磁盘或文件</button></div>

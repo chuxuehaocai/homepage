@@ -12,6 +12,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NES } from 'jsnes';
 import { settings } from '../public/retro/dosbox.js';
+import { createCheats, parseCode } from '../public/retro/cheats.js';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const projectPath = (...parts) => join(projectRoot, ...parts);
@@ -120,6 +121,30 @@ try {
       nes.loadROM(bytes);
       for (let i = 0; i < 30; i++) nes.frame();
       record(name + ' 能渲染游戏画面', colors > 3);
+      if (name === 'starfall.nes') {
+        const cheats = createCheats(nes);
+        const apply = code => cheats.update([{ ...parseCode(code), enabled: true }]);
+        const original = nes.cpu.read(0x8000);
+        const modified = original ^ 0xff;
+        for (const compare of [undefined, original]) {
+          const code = nes.gameGenie.encode(0, modified, compare);
+          apply(code.toLowerCase());
+          record(`${code.length} 位 Game Genie 码改变卡带读取值`, nes.cpu.read(0x8000) === modified);
+        }
+        apply('8000:2A?' + original.toString(16).padStart(2, '0'));
+        record('十六进制 ROM 码匹配原值后生效', nes.cpu.read(0x8000) === 42);
+        apply('0012-01-03');
+        nes.cpu.mem[0x12] = 1;
+        cheats.beforeFrame();
+        record('锁定 RAM 生命值并移除原有 ROM 码', nes.cpu.mem[0x12] === 3 && nes.cpu.read(0x8000) === original);
+        cheats.update([]);
+        nes.cpu.mem[0x12] = 2;
+        cheats.beforeFrame();
+        record('清空金手指后停止锁定 RAM', nes.cpu.mem[0x12] === 2);
+        record('拒绝无效代码和不支持的地址', ['BBBBBB', '0012:123', '4016:FF'].every(code => {
+          try { parseCode(code); return false; } catch { return true; }
+        }));
+      }
     }
   }
 
