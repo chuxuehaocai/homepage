@@ -37,6 +37,16 @@ body {
   background: url("/art/guides.svg") center / 100% 100% no-repeat;
   transform: translate(var(--x, 0px), var(--y, 0px));
 }
+.drawing::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: -5px;
+  width: min(37vw, 56svh);
+  aspect-ratio: 520 / 364;
+  background: url('/art/nova.svg') left top / contain no-repeat;
+  transform: translate(calc(.5 * var(--x, 0px)), calc(.5 * var(--y, 0px)));
+}
 .drawing img {
   position: absolute;
   top: -3px;
@@ -78,27 +88,57 @@ nav a::before {
   margin-right: 1em;
   transform: skew(-25deg) scaleX(.25) scaleY(1.4);
 }
-nav a:hover::before { transform: none; }
+nav a:is(:hover, :focus-visible)::before { transform: none; }
 nav svg { margin-left: .4em; }
 
-main { margin: 32svh 0 10svh 10.7vw; }
+@media (prefers-reduced-motion: no-preference) {
+  nav a::before { transition: transform 320ms cubic-bezier(.2, .8, .25, 1); }
+}
+
+@font-face {
+  font-family: Yomogi;
+  src: url('/art/yomogi-signature.woff2') format('woff2');
+  font-display: swap;
+}
+
+main { margin: 6svh 0 0 10.7vw; }
 .signature {
-  display: block;
-  width: 32vw;
-  height: auto;
+  display: grid;
+  place-items: center start;
+  max-width: 15.6em;
+  min-height: 2.7em;
+  color: #79aaff;
+  font: 2vw/1.35 Yomogi, 'Yu Kyokasho', 'Kaiti SC', 'Segoe UI Symbol', sans-serif;
+  letter-spacing: -.035em;
+  -webkit-text-stroke: .015em;
+  text-shadow: 0 0 .12em #000;
+  text-wrap: balance;
+  line-break: strict;
+  word-break: auto-phrase;
+  overflow-wrap: anywhere;
   transform: translate(calc(.35 * var(--x, 0px)), calc(.35 * var(--y, 0px)));
 }
-.about {
-  margin: clamp(1.5rem, 4svh, 3.5rem) 0 0 4.5vw;
-  font-size: clamp(.9375rem, 1.12vw, 1.35rem);
-  line-height: 1.8;
+.signature span {
+  position: relative;
+  transform: rotate(-2.7deg) skewX(-10deg);
 }
+.signature .spaced { word-break: keep-all; }
+.signature span::after {
+  content: "";
+  position: absolute;
+  inset: 100% -2% auto;
+  height: .3em;
+  border-top: 1px solid;
+  border-radius: 50%;
+  transform: rotate(-.8deg);
+}
+
 .github {
   display: inline-flex;
   align-items: center;
   gap: 1.75rem;
   min-height: 2.75rem;
-  margin: 1.5svh 0 0 4.5vw;
+  margin-top: clamp(1.25rem, 3svh, 2.5rem);
   border-bottom: 1.5px solid;
   font-size: clamp(1rem, 1.2vw, 1.35rem);
   font-weight: 600;
@@ -141,17 +181,10 @@ main { margin: 32svh 0 10svh 10.7vw; }
   nav a:last-child::before { background: currentColor; }
 }
 
-@media (max-width: 74rem) {
-  .about, .github { margin-left: 1.5vw; }
-  .about { font-size: .9rem; }
-}
-
 @media (max-width: 62rem) {
   body { --margin: 3vw; }
   main { margin-left: 9vw; }
-  .signature { width: 35vw; }
-  .about, .github { margin-left: 0; }
-  .about { font-size: .855rem; margin-top: 1.25rem; }
+  .signature { font-size: 2.2vw; }
   nav { min-width: 5.2rem; }
   nav a { min-height: 2.5rem; font-size: .9375rem; }
   nav a::before { margin-right: .65rem; }
@@ -160,10 +193,10 @@ main { margin: 32svh 0 10svh 10.7vw; }
 @media (width < 48rem), (aspect-ratio < 11/10) {
   body { --margin: 6vw; --plate: min(113vw, 65svh); }
   .drawing::before { background-size: 115% 100%; background-position: left; }
+  .drawing::after { width: min(70vw, clamp(14rem, 33svh, 19rem)); }
   .drawing img { top: auto; bottom: -3px; right: -3%; }
   nav { top: 2.5svh; height: auto; }
   main { margin: calc(2.5svh + 11rem) 0 calc(var(--plate) * .816 + 1rem) 10vw; }
-  .signature { width: min(86vw, 26rem); }
-  .about { margin: 1.25rem 0 0 2vw; font-size: clamp(.875rem, 3.55vw, 1.05rem); }
-  .github { margin: .5rem 0 0 2vw; gap: 1rem; font-size: .95rem; }
+  .signature { font-size: min(5.3vw, 1.7rem); }
+  .github { gap: 1rem; font-size: .95rem; }
 }
