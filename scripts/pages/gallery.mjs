@@ -43,7 +43,8 @@ function imageCard(image) {
     '<figcaption>' +
     '<span class="image-card-name">' + escapeHtml(image.relativePath) + '</span>' +
     '<span class="image-card-meta">' + formatFileSize(image.size) + ' · ' + escapeHtml(url) + '</span>' +
-    '<code class="image-card-snippet">' + escapeHtml(reference) + '</code>' +
+    '<details><summary>引用代码</summary>' +
+    '<code class="image-card-snippet">' + escapeHtml(reference) + '</code></details>' +
     '</figcaption>' +
     '</figure>';
 }

@@ -69,17 +69,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   border-bottom: 1px solid var(--line);
 }
 
-.site-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: .7rem;
-  margin-right: auto;
-  color: var(--text);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.site-brand img { border-radius: 50%; }
+.site-brand { margin-right: auto; }
+.site-brand img { display: block; border-radius: 50%; }
 .site-nav { display: flex; align-items: center; gap: .85rem; }
 .site-nav a {
   display: flex;
@@ -155,7 +146,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 
 @media (max-width: 25rem) {
   .header-inner { width: calc(100% - 1.75rem); }
-  .site-brand { font-size: 0; gap: 0; }
   .site-nav { gap: .55rem; }
 }
 
@@ -377,7 +367,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 }
 
 .image-card-preview img[data-src] { display: none; }
-.image-card-preview noscript { display: contents; }
+/* Leave noscript's display to the browser so its fallback markup stays hidden with JS. */
+.image-card-preview noscript,
 .image-card-preview img {
   width: 100%;
   height: 100%;
@@ -408,8 +399,17 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   overflow-wrap: anywhere;
 }
 
+.image-card summary {
+  width: fit-content;
+  padding-block: .35rem;
+  color: var(--accent);
+  font-size: .8rem;
+  cursor: pointer;
+}
+
 .image-card-snippet {
   display: block;
+  user-select: all;
   margin-top: 0.2rem;
   color: var(--muted);
   font-size: 0.68rem;

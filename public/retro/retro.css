@@ -71,7 +71,6 @@ canvas { display: block; width: 100%; aspect-ratio: 4/3; max-height: 60dvh; obje
   .hint { grid-column: 2; }
   #drop { padding-inline: 0; }
   #choose { padding-inline: .55rem; }
-  .site-brand { gap: .3rem; }
 }
 @media (pointer: coarse), (max-width: 42rem) {
   dialog { padding: .65rem; }

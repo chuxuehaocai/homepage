@@ -31,7 +31,7 @@ export function pageTemplate({ title, description, content, active = 'blog', can
   <body data-section="${escapeAttribute(active)}">
     <header class="site-header">
       <div class="header-inner">
-        <a class="site-brand" href="/"><img src="/avatar.png" width="32" height="32" alt="" />${active === 'retro' ? 'Retro' : '初雪'}</a>
+        <a class="site-brand" href="/"><img src="/avatar.png" width="32" height="32" alt="返回首页" /></a>
         <nav class="site-nav" aria-label="主导航">
           ${navigationLink('/', '首页', false)}
           ${navigationLink('/blog/', '文章', active === 'blog' && !publishedTime)}
