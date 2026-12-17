@@ -3,8 +3,31 @@ import { join } from 'node:path';
 import { commentsMarkup } from '../lib/comments.mjs';
 import { formatPostTime } from '../lib/dates.mjs';
 import { escapeAttribute, escapeHtml } from '../lib/html.mjs';
+import { categoryIcons } from '../lib/posts.mjs';
 import { outputDirectory, postPath } from '../lib/site.mjs';
+import { icon, masthead } from './identity.mjs';
 import { pageTemplate } from './layout.mjs';
+
+function categoryIcon(category) {
+  return `<svg class="post-icon" viewBox="0 0 80 80" aria-hidden="true" width="80" height="80">
+    <use href="/art/notes.svg#${categoryIcons.get(category)}" />
+  </svg>`;
+}
+
+function postCategory(category) {
+  return `<span class="post-category">${categoryIcon(category)}${category}</span>`;
+}
+
+function categoryFilter() {
+  const categories = Array.from(categoryIcons.keys());
+  return `<div class="category-filter" role="radiogroup" aria-label="文章分类" hidden>
+    <label><input type="radio" name="category" value="" checked />全部</label>
+    ${categories.map(category => `<label>
+      <input type="radio" name="category" value="${category}" />
+      ${categoryIcon(category)}${category}
+    </label>`).join('\n')}
+  </div>`;
+}
 
 function tagsMarkup(tags) {
   if (!tags.length) return '';
@@ -21,10 +44,14 @@ function postMeta(post) {
 function postCard(post) {
   const path = escapeAttribute(postPath(post));
   return `<article class="post-card">
+    ${postCategory(post.category)}
+    <div class="post-preview">
+      <h2><a href="${path}">${escapeHtml(post.title)}</a></h2>
+      <p>${escapeHtml(post.description).replaceAll('\n', '<br />')}</p>
+      ${tagsMarkup(post.tags)}
+    </div>
     ${postMeta(post)}
-    <h2><a href="${path}">${escapeHtml(post.title)}</a></h2>
-    <p>${escapeHtml(post.description).replaceAll('\n', '<br />')}</p>
-    ${tagsMarkup(post.tags)}
+    ${icon('arrow')}
   </article>`;
 }
 
@@ -34,6 +61,12 @@ function archivePage(posts) {
     description: '初雪的文章与随笔。',
     canonicalPath: '/blog/',
     content: `<main class="blog-page" aria-label="最近文章">
+      ${masthead('blog', '初雪的手记', '文章')}
+      <div class="collection-bar">
+        ${categoryFilter()}
+        <span class="result-count" role="status" data-unit="篇文章">共 ${posts.length} 篇文章</span>
+        <a href="/feed.xml">${icon('rss')}订阅 RSS</a>
+      </div>
       ${posts.length ? `<div class="post-list">${posts.map(postCard).join('\n')}</div>` : '<p class="empty-state">还没有文章。</p>'}
     </main>`,
   });
@@ -46,18 +79,21 @@ function articlePage(post) {
     canonicalPath: postPath(post),
     publishedTime: post.iso,
     content: `<main class="post-page">
-      <a class="back-link" href="/blog/"><span aria-hidden="true">←</span> 返回文章列表</a>
+      <a class="back-link" href="/blog/">${icon('arrow')} 所有文章</a>
       <article>
         <header class="post-header">
-          ${postMeta(post)}
-          <h1>${escapeHtml(post.title)}</h1>
+          ${postCategory(post.category)}
+          <div>
+            <h1>${escapeHtml(post.title)}</h1>
+            ${postMeta(post)}
+            ${tagsMarkup(post.tags)}
+          </div>
           ${post.summary ? `<p class="post-summary">${escapeHtml(post.summary)}</p>` : ''}
-          ${tagsMarkup(post.tags)}
         </header>
         <div class="post-content">${post.html}</div>
       </article>
       ${commentsMarkup()}
-      <footer class="post-navigation"><a href="/blog/">所有文章</a></footer>
+      <footer class="post-navigation"><a class="back-link" href="/blog/">${icon('arrow')} 返回文章列表</a></footer>
     </main>`,
   });
 }

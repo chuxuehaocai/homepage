@@ -1,6 +1,7 @@
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { outputDirectory, projectRoot } from '../lib/site.mjs';
+import { masthead } from './identity.mjs';
 import { pageTemplate } from './layout.mjs';
 
 const games = [
@@ -21,13 +22,16 @@ const icons = {
 
 function card([file, title, english, hint]) {
   return `<button class="game" data-file="${file}">
-    <svg aria-hidden="true" width="32" height="32" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="${icons[file.split('.')[0]]}"/></svg>
+    <span class="game-art"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="${icons[file.split('.')[0]]}"/></svg></span>
     <span class="game-name"><strong>${title}</strong> <small lang="en">${english}</small></span>
     <span class="hint">${hint}</span>
+    <span class="play" aria-hidden="true"></span>
   </button>`;
 }
 
 const content = `<main class="arcade" aria-label="游戏列表">
+  ${masthead('retro', '复古游戏厅', '游戏')}
+  <div class="result-count" role="status" data-unit="款游戏" hidden></div>
   <section class="dos"><div class="section-heading"><h2>DOS</h2><span>js-dos</span></div>
     <div class="games">${games.filter(([file]) => file.endsWith('.jsdos')).map(card).join('')}</div>
     <form id="machine">

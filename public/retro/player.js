@@ -97,6 +97,23 @@ async function download(game, signal) {
   return new Blob(chunks);
 }
 
+// BOOM starts in DOS text mode. Wait for the first game frame before
+// handing control to the player or closing the emulator during startup.
+function freedoomReady(ci) {
+  return new Promise(resolve => {
+    let timeout = setTimeout(finish, 10000);
+    function finish() {
+      clearTimeout(timeout);
+      timeout = null;
+      resolve();
+    }
+    ci.events().onFrame(() => {
+      if (timeout && ci.width() === 320 && ci.height() === 200) finish();
+    });
+    ci.events().onExit(finish);
+  });
+}
+
 export async function start(game) {
   stop();
   current = game;
@@ -127,6 +144,7 @@ export async function start(game) {
   }
   $('#pause').textContent = '暂停';
   $('#pause').disabled = $('#reset').disabled = true;
+  status.classList.add('loading');
   status.textContent = '载入中…';
   if (!dialog.open) dialog.showModal();
   canvas.focus();
@@ -138,9 +156,22 @@ export async function start(game) {
     }
     stop();
     $('#console-tools').hidden = true;
+    status.classList.remove('loading');
     status.textContent = message;
     $('#pause').disabled = true;
     $('#reset').disabled = false;
+  }
+  function showPlayer(engine) {
+    if (session !== run) return engine.stop();
+    run.engine = engine;
+    if (engine.mountCheats) run.unmountCheats = engine.mountCheats($('#cheats'), game);
+    if (game.machine) {
+      game.connect(run, canvas, dialog, game.machine);
+      $('#console-tools').hidden = false;
+    }
+    status.classList.remove('loading');
+    status.textContent = '';
+    $('#pause').disabled = $('#reset').disabled = false;
   }
   try {
     run.audio = soundOutput();
@@ -157,15 +188,12 @@ export async function start(game) {
     const bytes = game.machine ? await game.machine.load() : new Uint8Array(await source.arrayBuffer());
     if (session !== run) return;
     const engine = await (isDos ? dos : fc)(bytes, canvas.getContext('2d'), run.audio, fail, game.keyboard);
-    if (session !== run) return engine.stop();
-    run.engine = engine;
-    if (engine.mountCheats) run.unmountCheats = engine.mountCheats($('#cheats'), game);
-    if (game.machine) {
-      game.connect(run, canvas, dialog, game.machine);
-      $('#console-tools').hidden = false;
+    if (freedoom) {
+      // Closing the dialog during startup should allow another game to launch immediately.
+      freedoomReady(engine.ci).then(() => showPlayer(engine));
+    } else {
+      showPlayer(engine);
     }
-    status.textContent = '';
-    $('#pause').disabled = $('#reset').disabled = false;
   } catch (error) {
     if (run.stopped) return;
     console.error(error);

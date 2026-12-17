@@ -9,6 +9,7 @@
     <meta property="og:image" content="/avatar.png" />
     <title>Sense</title>
     <link rel="preload" href="/art/yomogi-signature.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/identity.css" />
     <link rel="stylesheet" href="/styles.css" />
     <script type="module" src="/signature.js"></script>
     <script type="module" src="/motion.js"></script>
@@ -42,27 +43,38 @@
         </a>
       </section>
 
-      <article class="profile" id="about" tabindex="-1" aria-labelledby="profile-title">
-        <h1 id="profile-title">一个叫<mark>初雪</mark>的人</h1>
-        <aside class="profile-side" aria-label="介绍章节与字符插画">
-          <div class="chapters">
-            <a href="#about" aria-label="一个叫初雪的人" aria-current="location">01</a>
-            <a href="#personality" aria-label="性格方面">02</a>
-            <a href="#traits" aria-label="他身上比较有意思的地方">03</a>
-            <a href="#portrait" aria-label="如果让我用一段话向陌生人介绍他">04</a>
-            <a class="jump up" href="#home" aria-label="回到首页顶部">
-              <svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28"><path d="M14 26V3M4 13 14 3l10 10" /></svg>
-            </a>
+      <article class="profile" id="about" tabindex="-1" aria-labelledby="profile-title" data-animal="frog">
+        <div class="profile-bar">
+          <a class="profile-brand" href="#home" aria-label="Sense 首页">
+            <img src="/avatar.png" width="40" height="40" loading="lazy" alt="" /><span lang="en">Sense</span>
+          </a>
+          <div class="chapters" role="navigation" aria-label="介绍章节">
+            <a href="#about" aria-current="location">介绍</a>
+            <a href="#personality">性格</a>
+            <a href="#traits">特点</a>
+            <a href="#portrait">侧写</a>
           </div>
+          <a class="jump up" href="#home" aria-label="回到首页顶部">
+            <svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28"><path d="M14 26V3M4 13 14 3l10 10" /></svg>
+          </a>
+        </div>
+        <h1 id="profile-title">一个叫<mark>初雪</mark>的人</h1>
+        <aside class="profile-side" aria-label="字符插画">
           <button class="character" type="button" aria-label="切换字符动物" disabled>
-            <svg class="scene" viewBox="0 0 500 376" aria-hidden="true">
-              <use href="/art/characters.svg#meadow" />
-              <use class="animal" href="/art/characters.svg#frog" />
-              <use class="insects" href="/art/characters.svg#insects" />
-            </svg>
+            <span class="habitat" aria-hidden="true">
+              <span class="horizon"></span>
+              <svg class="scene" viewBox="0 0 500 376">
+                <use class="meadow" href="/art/characters.svg#meadow" />
+                <use class="animal" href="/art/characters.svg#frog" />
+                <use class="insects" href="/art/characters.svg#insects" />
+              </svg>
+            </span>
             <span class="caption" lang="en" aria-hidden="true">
               <span><i>import</i> <span class="animal-name">frog</span></span>
-              <span>#<span class="animal-color">54CA31</span></span>
+              <span class="swatch">#<span class="animal-color">91DFFF</span></span>
+              <svg viewBox="0 0 24 24" width="20" height="20">
+                <path d="M20 10a8 8 0 0 0-14-3L4 10m0-5v5h5M4 14a8 8 0 0 0 14 3l2-3m0 5v-5h-5" />
+              </svg>
             </span>
           </button>
         </aside>

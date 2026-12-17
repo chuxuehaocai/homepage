@@ -6,6 +6,13 @@ import { parseTimestamp, toZonedIso } from './dates.mjs';
 import { renderMarkdown } from './markdown.mjs';
 import { postsDirectory, projectRoot, warnings } from './site.mjs';
 
+export const categoryIcons = new Map([
+  ['杂谈', 'chat'],
+  ['随笔', 'pencil'],
+  ['逆向', 'terminal'],
+  ['其他', 'layers'],
+]);
+
 const publishTimesPath = join(postsDirectory, '.publish-times.json');
 const refreshPublishTimes = /^(1|true|yes|refresh|force)$/i.test(
   String(process.env.PUBLISH_TIMES ?? '').trim(),
@@ -296,6 +303,7 @@ export async function readPosts() {
     post.iso = publishTime.iso;
     post.dateOnly = publishTime.dateOnly;
     post.publishTimeSource = explicitTime ? 'frontmatter' : 'file';
+    if (!categoryIcons.has(post.category)) post.category = '其他';
     post.readingTime = Math.max(1, Math.ceil(words / 260));
     post.html = renderMarkdown(post.source);
     post.description = post.summary || deriveDescription(post.html, post.title);

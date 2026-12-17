@@ -11,6 +11,7 @@ export async function writeFeed(posts) {
     '      <link>' + siteUrl + postPath(post) + '</link>\n' +
     '      <guid isPermaLink="true">' + siteUrl + postPath(post) + '</guid>\n' +
     '      <pubDate>' + new Date(post.instant).toUTCString() + '</pubDate>\n' +
+    '      <category>' + escapeHtml(post.category) + '</category>\n' +
     '      <description>' + escapeHtml(post.description) + '</description>\n' +
     '    </item>'
   ).join('');

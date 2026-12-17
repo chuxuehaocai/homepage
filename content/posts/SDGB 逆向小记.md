@@ -1,4 +1,7 @@
-# Some reverse log about SDGB 1.55
+---
+title: Some reverse log about SDGB 1.55
+category: 逆向
+---
 
 先说结论。SDGB 的登录不是一个请求就完事，完整流程大概是这样：
 

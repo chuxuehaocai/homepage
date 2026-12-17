@@ -2,6 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { escapeAttribute, escapeHtml } from '../lib/html.mjs';
 import { imageBankUrl, outputDirectory } from '../lib/site.mjs';
+import { icon, masthead } from './identity.mjs';
 import { pageTemplate } from './layout.mjs';
 
 const imageExtensions = new Set([
@@ -32,22 +33,29 @@ function formatFileSize(bytes) {
 }
 
 function imageCard(image) {
-  const url = imageBankUrl + '/' + image.relativePath;
-  const reference = '<img src="images/' + image.relativePath + '" alt="" align="center">';
+  const path = image.relativePath.split('/').map(encodeURIComponent).join('/');
+  const url = imageBankUrl + '/' + path;
+  const reference = `<img src="images/${path}" alt="" align="center">`;
 
-  return '<figure class="image-card">' +
-    '<a class="image-card-preview" href="' + escapeAttribute(url) + '">' +
-    '<img data-src="' + escapeAttribute(url) + '" alt="' + escapeAttribute(image.relativePath) + '" loading="lazy" decoding="async" />' +
-    '<noscript><img src="' + escapeAttribute(url) + '" alt="' + escapeAttribute(image.relativePath) + '" loading="lazy" /></noscript>' +
-    '</a>' +
-    '<figcaption>' +
-    '<span class="image-card-name">' + escapeHtml(image.name) + '</span>' +
-    '<span class="image-card-meta">' + formatFileSize(image.size) + '</span>' +
-    '<span class="image-card-path">' + escapeHtml(url) + '</span>' +
-    '<details><summary>引用代码</summary>' +
-    '<code class="image-card-snippet">' + escapeHtml(reference) + '</code></details>' +
-    '</figcaption>' +
-    '</figure>';
+  return `<figure class="image-card">
+    <a class="image-card-preview" href="${escapeAttribute(url)}">
+      <img data-src="${escapeAttribute(url)}" alt="${escapeAttribute(image.relativePath)}" loading="lazy" decoding="async" />
+      <noscript><img src="${escapeAttribute(url)}" alt="${escapeAttribute(image.relativePath)}" loading="lazy" /></noscript>
+      ${icon('external')}
+    </a>
+    <figcaption>
+      <span class="image-card-name">${escapeHtml(image.name)}</span>
+      <span class="image-card-meta">${formatFileSize(image.size)}</span>
+      <button class="icon-button copy-image" type="button" aria-label="复制图片链接" title="复制图片链接" hidden>
+        ${icon('copy')}${icon('check')}
+      </button>
+      <span class="image-card-path">${escapeHtml(url)}</span>
+      <details>
+        <summary>引用代码</summary>
+        <code class="image-card-snippet">${escapeHtml(reference)}</code>
+      </details>
+    </figcaption>
+  </figure>`;
 }
 
 export async function writeImageBankPage(images) {
@@ -59,7 +67,14 @@ export async function writeImageBankPage(images) {
     ? '<div class="image-bank">\n' + pictures.map(imageCard).join('\n') + '\n</div><script src="/gallery.js" defer></script>'
     : '<p class="empty-state">还没有图片。</p>';
 
-  const content = `<main class="gallery-page" aria-label="图床">${list}</main>`;
+  const content = `<main class="gallery-page" aria-label="图床">
+    ${masthead('images', '图床', '文件名')}
+    <div class="collection-bar">
+      <span class="result-count" role="status" data-unit="张图片">共 ${pictures.length} 张图片</span>
+      <span class="copy-status" role="status"></span>
+    </div>
+    ${list}
+  </main>`;
 
   await mkdir(join(outputDirectory, 'images'), { recursive: true });
   await writeFile(
