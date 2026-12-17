@@ -35,8 +35,8 @@ export function pageTemplate({ title, description, content, active = 'blog', can
   <body data-section="${escapeAttribute(active)}">
     <header class="site-header">
       <div class="header-inner">
-        <a class="site-brand" href="/" aria-label="Sense 首页">
-          <img src="/avatar.png" width="40" height="40" alt="" /><span lang="en">Sense</span>
+        <a class="site-brand" href="/" aria-label="返回首页">
+          <img src="/avatar.png" width="40" height="40" alt="" />
         </a>
         <nav class="site-nav" aria-label="主导航">
           ${navigationLink('/', '首页')}
