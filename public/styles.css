@@ -133,17 +133,28 @@ nav svg { margin-left: .4em; }
   transform: rotate(-.8deg);
 }
 
-.github {
-  display: inline-flex;
-  align-items: center;
-  gap: 1.75rem;
-  min-height: 2.75rem;
+.contacts {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 1.5em;
+  width: fit-content;
   margin-top: clamp(1.25rem, 3svh, 2.5rem);
-  border-bottom: 1.5px solid;
+  background: #000;
+  box-shadow: 0 0 .5rem .3rem #000;
   font-size: clamp(1rem, 1.2vw, 1.35rem);
+  font-style: normal;
   font-weight: 600;
   letter-spacing: -.02em;
 }
+.contacts a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .9em;
+  min-height: 2.75rem;
+  border-bottom: 1.5px solid;
+}
+.contacts a[href^="mailto:"] { grid-column: 1 / -1; font-weight: 500; }
 
 .reticle {
   position: fixed;
@@ -198,7 +209,7 @@ nav svg { margin-left: .4em; }
   nav { top: 2.5svh; height: auto; }
   .intro { margin: calc(2.5svh + 11rem) 0 calc(var(--plate) * .816 + 1rem) 10vw; }
   .signature { font-size: min(5.3vw, 1.7rem); }
-  .github { gap: 1rem; font-size: .95rem; }
+  .contacts { font-size: .95rem; }
 }
 
 .cover:focus, .profile:focus { outline: none; }
@@ -227,7 +238,10 @@ nav svg { margin-left: .4em; }
   .down svg { animation: drift-down 1.85s ease-in-out infinite; }
   .jump { transition: background-color .2s ease-out, color .2s ease-out; }
 }
-@media (width < 48rem) and (height < 23rem) and (orientation: landscape) {
+@media (width < 48rem) and (height < 28rem) {
+  .intro { margin-top: clamp(10rem, 48svh, 11.5rem); }
+  .signature { font-size: min(5.3vw, 5.5svh); }
+  .contacts { margin-top: .875rem; }
   .down { left: auto; right: 6vw; }
 }
 
