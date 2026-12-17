@@ -255,9 +255,35 @@ html:not(.has-js) .theme-toggle, .icon-moon, [data-theme="light"] .icon-sun { di
 .post-content blockquote blockquote { margin: .75em 0; font-size: 1em; }
 .post-content blockquote p { margin: 0; }
 .post-content hr { margin-block: 2.5rem; border: 0; border-top: 1px solid var(--line); }
+.post-content .table-scroll { margin: 1.65rem 0; overflow-x: auto; }
+/* 宽表可用到站点两侧的留白，短表仍与正文对齐。 */
+.post-content > .table-scroll { margin-inline: min(0px, (100% - min(70rem, 100vw - 2 * var(--gutter))) / 2); }
+.post-content table {
+  min-width: min(100%, 48rem);
+  margin-inline: auto;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  border-spacing: 0;
+  overflow: hidden;
+  font-size: .9em;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: normal;
+}
+.post-content th, .post-content td { padding: .75em .875em; text-align: start; vertical-align: middle; }
+.post-content th { background: var(--surface); color: var(--text); font-weight: 600; white-space: nowrap; }
+.post-content td { min-width: 5em; border-top: 1px solid var(--line); }
+.post-content table img { margin-block: .25em; }
 .post-content code, .comments-setup code { color: var(--accent); font: .92em/1.6 var(--mono); }
 .post-content pre { background: var(--surface); border-radius: 1.1rem; overflow-x: auto; padding: 1.25rem; margin: 1.65rem 0; line-height: 1.6; tab-size: 4; }
 .post-content pre code { color: var(--body); font-size: .9rem; }
+.post-content pre :is(.hljs-keyword, .hljs-meta) { color: light-dark(#7535ae, #c6a5ff); }
+.post-content pre .hljs-title { color: light-dark(#165bc0, #87baff); }
+.post-content pre :is(.hljs-type, .hljs-title.class_, .hljs-built_in) { color: light-dark(#006974, #62dee3); }
+.post-content pre :is(.hljs-string, .hljs-regexp, .hljs-char) { color: light-dark(#106a42, #8bdcab); }
+.post-content pre :is(.hljs-number, .hljs-literal, .hljs-symbol) { color: light-dark(#a33e05, #ffb375); }
+.post-content pre :is(.hljs-variable, .hljs-attr, .hljs-subst) { color: light-dark(#a02a61, #fda4c9); }
+.post-content pre :is(.hljs-comment, .hljs-doctag) { color: var(--muted); }
 .post-content figure { margin: 2rem 0; }
 .post-content figcaption { margin-top: .7rem; color: var(--muted); font-size: .85rem; line-height: 1.7; text-align: center; }
 .post-content img, .post-image { display: block; max-width: 100%; height: auto; margin: 2rem auto; background: var(--surface); border-radius: 1rem; }

@@ -19,6 +19,7 @@ const projectPath = (...parts) => join(projectRoot, ...parts);
 const fixtureName = '_self-check.md';
 const fixturePath = projectPath('content', 'posts', fixtureName);
 const manifestPath = projectPath('content', 'posts', '.publish-times.json');
+const codeLanguages = ['Python', 'C', 'C#', 'C++', 'Rust', 'Kotlin', 'Java', 'csharp', 'cpp', 'py', 'rs', 'kt'];
 
 const fixture = [
   '---',
@@ -65,6 +66,35 @@ const fixture = [
   '2. 有序二',
   '',
   '中文编码检查：你好。',
+  '',
+  '表格前的段落。',
+  '| **语言** | 表达式 | 数量 |',
+  '| :--- | :---: | ---: |',
+  '| [Python](/blog/) | `a | b` | 42 |',
+  '| A\\|B | `x\\|y` |',
+  '| C | | 0 | 多余的列 |',
+  '## 表格后的小节',
+  '',
+  '> 名称 | 版本',
+  '> --- | ---',
+  '> Java | 21',
+  '',
+  '甲 | 乙',
+  '|---|',
+  '',
+  '```',
+  '| 示例 |',
+  '| --- |',
+  '```',
+  '',
+  ...codeLanguages.flatMap(language => ['```' + language, 'return 42', '```', '']),
+  '```python',
+  'print("<!-- example --> <script>")',
+  '```',
+  '',
+  '```text',
+  'return 42 < 50',
+  '```',
   '',
 ].join('\n');
 
@@ -182,6 +212,33 @@ try {
     /文本里 <img class="post-image"[^>]*\/> 行内图。/.test(body));
   record('script / iframe 被丢弃',
     !/<script/i.test(body) && !/<iframe/i.test(body));
+  record('表格保留前后段落与标题，表头按列对齐',
+    body.includes('<p>表格前的段落。</p>\n<div class="table-scroll"') &&
+    body.includes('<thead><tr><th scope="col" class="text-left"><strong>语言</strong></th>' +
+      '<th scope="col" class="text-center">表达式</th><th scope="col" class="text-right">数量</th></tr></thead>') &&
+    body.includes('</table></div>\n<h2>表格后的小节</h2>'));
+  record('表格单元格支持链接、行内代码与转义竖线',
+    body.includes('<td class="text-left"><a href="/blog/">Python</a></td>' +
+      '<td class="text-center"><code>a | b</code></td><td class="text-right">42</td>') &&
+    body.includes('<td class="text-left">A|B</td><td class="text-center"><code>x|y</code></td>'));
+  record('表格保留空单元格，缺列补空、多列截断',
+    body.includes('<code>x|y</code></td><td class="text-right"></td></tr>') &&
+    body.includes('<td class="text-left">C</td><td class="text-center"></td><td class="text-right">0</td></tr>') &&
+    !body.includes('多余的列'));
+  record('引用里的表格可以省略首尾竖线',
+    body.includes('<blockquote><div class="table-scroll"') &&
+    body.includes('<tbody><tr><td>Java</td><td>21</td></tr></tbody></table></div></blockquote>'));
+  record('列数不匹配的分隔行和围栏代码保留原文',
+    body.includes('<p>甲 | 乙 |---|</p>') &&
+    body.includes('<pre><code>| 示例 |\n| --- |</code></pre>'));
+  record('七种语言及别名均高亮，C# 和 C++ 围栏独立闭合',
+    codeLanguages.every(language => body.includes(
+      `<pre><code class="language-${language.toLowerCase()}"><span class="hljs-keyword">return</span> <span class="hljs-number">42</span></code></pre>`,
+    )));
+  record('代码里的 HTML 注释和标签按原文转义',
+    body.includes('&lt;!-- example --&gt; &lt;script&gt;'));
+  record('纯文本代码块保留原文和转义',
+    body.includes('<pre><code class="language-text">return 42 &lt; 50</code></pre>'));
   record('所有图片都带 loading="lazy"',
     imageCount > 0 && imageCount === (body.match(/ loading="lazy"/g) ?? []).length,
     imageCount + ' 张');

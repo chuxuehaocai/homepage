@@ -1,3 +1,4 @@
+import { highlightCode } from './highlight.mjs';
 import { escapeAttribute, escapeHtml } from './html.mjs';
 import { imageBankUrl, warnings } from './site.mjs';
 
@@ -293,6 +294,64 @@ function renderParagraph(lines) {
   return '<p>' + renderInline(lines.join('\n').trimEnd()) + '</p>';
 }
 
+function splitTableRow(line) {
+  const row = line.trim();
+  const cells = [];
+  let start = 0;
+
+  // 跳过行内代码和转义字符，只用独立的竖线分列。首尾竖线可省略。
+  for (const match of row.matchAll(/`[^`]*`|\\[\\|]|\|/g)) {
+    if (match[0] !== '|') continue;
+    if (match.index > 0) cells.push(row.slice(start, match.index));
+    start = match.index + 1;
+  }
+
+  if (start < row.length) cells.push(row.slice(start));
+  return cells.map(cell => cell.trim().replaceAll('\\|', '|'));
+}
+
+function renderTable(header, separators, rows) {
+  const attributes = separators.map(marker => {
+    if (marker.startsWith(':') && marker.endsWith(':')) return ' class="text-center"';
+    if (marker.endsWith(':')) return ' class="text-right"';
+    if (marker.startsWith(':')) return ' class="text-left"';
+    return '';
+  });
+
+  const renderRow = (cells, tag) => {
+    const scope = tag === 'th' ? ' scope="col"' : '';
+    // 按表头列数补齐缺少的单元格，忽略多出的列。
+    const content = attributes.map((alignment, index) =>
+      `<${tag}${scope}${alignment}>${renderInline(cells[index] ?? '')}</${tag}>`,
+    );
+    return '<tr>' + content.join('') + '</tr>';
+  };
+
+  const head = '<thead>' + renderRow(header, 'th') + '</thead>';
+  const body = rows.map(line => renderRow(splitTableRow(line), 'td')).join('\n');
+  return '<div class="table-scroll" tabindex="0"><table>' + head +
+    (body ? '<tbody>' + body + '</tbody>' : '') + '</table></div>';
+}
+
+// 正文和引用共用块边界。分隔行前一行是表头，更早的文字仍是普通段落。
+function renderTextBlock(lines) {
+  for (let index = 1; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (!line.includes('|') || !/^[\s:|-]+$/.test(line)) continue;
+
+    const separators = splitTableRow(line);
+    if (!separators.length || !separators.every(cell => /^:?-+:?$/.test(cell))) continue;
+
+    const header = splitTableRow(lines[index - 1]);
+    if (header.length !== separators.length) continue;
+
+    const prefix = index > 1 ? renderParagraph(lines.slice(0, index - 1)) + '\n' : '';
+    return prefix + renderTable(header, separators, lines.slice(index + 1));
+  }
+
+  return renderParagraph(lines);
+}
+
 function renderQuoteText(texts) {
   const blocks = [];
   let paragraph = [];
@@ -300,7 +359,7 @@ function renderQuoteText(texts) {
 
   const flushParagraph = () => {
     if (paragraph.length) {
-      blocks.push(renderParagraph(paragraph));
+      blocks.push(renderTextBlock(paragraph));
       paragraph = [];
     }
   };
@@ -390,7 +449,9 @@ function renderQuotes(entries) {
 export function renderMarkdown(source) {
   const lines = String(source)
     .replace(/\r\n/g, '\n')
-    .replace(/<!--[\s\S]*?-->/g, '')
+    // 代码示例里的 HTML 注释也是源码，只有围栏外的注释需要移除。
+    .replace(/^```[^\n]*\n[\s\S]*?^```[ \t]*$|<!--[\s\S]*?-->/gm,
+      block => block.startsWith('<!--') ? '' : block)
     .split('\n');
   const html = [];
   let paragraph = [];
@@ -399,11 +460,11 @@ export function renderMarkdown(source) {
   let codeLanguage = '';
   let rawBlock = null;
   let quotes = [];
-  const fencePattern = new RegExp('^' + templateTick.repeat(3) + '\\s*([\\w-]*)\\s*$');
+  const fencePattern = /^```[ \t]*([\w+#-]*)[ \t]*$/;
 
   const flushParagraph = () => {
     if (paragraph.length) {
-      html.push(renderParagraph(paragraph));
+      html.push(renderTextBlock(paragraph));
       paragraph = [];
     }
   };
@@ -434,7 +495,8 @@ export function renderMarkdown(source) {
       const languageClass = codeLanguage
         ? ' class="language-' + escapeAttribute(codeLanguage) + '"'
         : '';
-      html.push('<pre><code' + languageClass + '>' + escapeHtml(codeLines.join('\n')) + '</code></pre>');
+      const code = highlightCode(codeLines.join('\n'), codeLanguage);
+      html.push('<pre><code' + languageClass + '>' + code + '</code></pre>');
       codeLines = null;
       codeLanguage = '';
     }
@@ -465,22 +527,17 @@ export function renderMarkdown(source) {
       continue;
     }
 
-    const fence = line.match(fencePattern);
-
-    if (fence) {
-      breakBlocks();
-
-      if (codeLines === null) {
-        codeLines = [];
-        codeLanguage = fence[1];
-      } else {
-        flushCode();
-      }
+    if (codeLines !== null) {
+      if (line.trimEnd() === '```') flushCode();
+      else codeLines.push(line);
       continue;
     }
 
-    if (codeLines !== null) {
-      codeLines.push(line);
+    const fence = line.match(fencePattern);
+    if (fence) {
+      breakBlocks();
+      codeLines = [];
+      codeLanguage = fence[1].toLowerCase();
       continue;
     }
 
