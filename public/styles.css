@@ -246,7 +246,15 @@ nav svg { margin-left: .4em; }
 }
 
 /* About */
-body:has(.profile:hover) .reticle { visibility: hidden; }
+body:has(.profile:hover, .home-footer:hover) .reticle { visibility: hidden; }
+.home-footer {
+  padding: 1rem 1rem 2rem;
+  text-align: center;
+  background: #090a0e;
+  color: #a4a9b5;
+  font: 0.875rem/1.6 "DM Sans", "MiSans", sans-serif;
+}
+.home-footer a:hover { color: #91dfff; }
 .profile {
   --ink: #91dfff;
   --bar-height: clamp(4.75rem, 10svh, 6.5rem);
