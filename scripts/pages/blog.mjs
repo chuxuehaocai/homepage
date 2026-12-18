@@ -9,9 +9,8 @@ import { icon, masthead } from './identity.mjs';
 import { pageTemplate } from './layout.mjs';
 
 function categoryIcon(category) {
-  return `<svg class="post-icon" viewBox="0 0 80 80" aria-hidden="true" width="80" height="80">
-    <use href="/art/notes.svg#${categoryIcons.get(category)}" />
-  </svg>`;
+  // WebKit drops gradient fills when <use> references an external SVG.
+  return `<img class="post-icon" src="/art/notes/${categoryIcons.get(category)}.svg" alt="" width="80" height="80" />`;
 }
 
 function postCategory(category) {
