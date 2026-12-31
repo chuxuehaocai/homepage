@@ -324,10 +324,25 @@ body:has(.profile:hover) .reticle { visibility: hidden; }
 #personality mark { background-image: linear-gradient(115deg, #ffdf75, #ff9373, #ffb0df); }
 #traits mark { background-image: linear-gradient(115deg, #bcf899, #48ddc2, #81eaff); }
 #portrait mark { background-image: linear-gradient(115deg, #9cb9ff, #ba9aff, #fface3); }
+#friends mark { background-image: linear-gradient(115deg, #ffceea, #ff91c7, #ffe991); }
 .story ol { padding-left: 1.5em; }
 .story li::marker { color: #75f4d6; font-size: 1.1em; }
 .story li p:first-child { color: #fff; font-size: 1.1em; font-weight: 500; }
 .story li p + p { margin-top: .3em; }
+.friend-link {
+  display: flex;
+  align-items: center;
+  gap: .75em;
+  padding: .75em;
+  border-radius: 1rem;
+  background: #16191f;
+  line-height: 1.55;
+}
+.friend-link img { border-radius: .65rem; }
+.friend-link small { display: block; color: #a4a9b5; text-wrap: balance; }
+.friend-link svg { margin-left: auto; color: var(--ink); }
+.friend-link:is(:hover, :focus-visible) { background: var(--tint); }
+.friend-link:is(:hover, :focus-visible) strong { color: var(--ink); }
 .back-home { display: inline-flex; gap: .65em; align-items: center; min-height: 2.75rem; margin-top: 2.5em; color: var(--ink); }
 .back-home span { font-size: 1.4em; }
 
@@ -431,12 +446,12 @@ body:has(.profile:hover) .reticle { visibility: hidden; }
   .story .lead, .story .pull { font-size: 1.25em; }
   .story h2 { font-size: 1.75em; margin-top: 2.25em; }
   .chapters { gap: .2rem; }
-  .chapters a { min-height: 2.5rem; font-size: .925rem; padding-inline: clamp(.5rem, 2.5vw, 1.25rem); }
+  .chapters a { min-height: 2.5rem; font-size: .925rem; padding-inline: clamp(.375rem, 2vw, 1.25rem); }
   .profile-brand img, .up { width: 2.35rem; height: 2.35rem; }
 }
 @media (width < 23rem) {
   .chapters { gap: 0; }
-  .chapters a { font-size: .85rem; padding-inline: .5rem; }
+  .chapters a { font-size: .85rem; }
   .story .lead br, .story .pull br { display: none; }
 }
 @media (forced-colors: active) {

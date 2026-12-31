@@ -311,7 +311,7 @@ try {
   const archive = readFileSync(projectPath('dist', 'blog', 'index.html'), 'utf8');
   const home = readFileSync(projectPath('dist', 'index.html'), 'utf8');
   record('首页和个人介绍的锚点均有对应目标',
-    ['home', 'about', 'personality', 'traits', 'portrait'].every((id) =>
+    ['home', 'about', 'personality', 'traits', 'portrait', 'friends'].every((id) =>
       home.includes(`href="#${id}"`) && home.includes(`id="${id}"`)));
   for (const [name, page] of Object.entries({ 首页: home, 博客: archive, 文章: html, 游戏厅: retro })) {
     const nav = page.match(/<header\b[^>]*>[\s\S]*?<nav\b[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? '';
