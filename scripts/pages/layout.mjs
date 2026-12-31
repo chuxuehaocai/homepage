@@ -57,9 +57,9 @@ export function pageTemplate({ title, description, content, active = 'blog', can
       ${content}
       <footer class="site-footer">
         ${active === 'retro'
-          ? '<span>DMCA Takedown 邮件请发送到 <a href="mailto:chuxue@naominet.dev">chuxue@naominet.dev</a>。</span>'
+          ? '<span>DMCA：<a href="mailto:chuxue@naominet.dev">chuxue@naominet.dev</a></span>'
           : `<a href="https://github.com/chuxuehaocai">@chuxuehaocai ${icon('external')}</a>`}
-        ${active !== 'retro' && (active !== 'blog' || publishedTime) ? `<a href="/feed.xml">${icon('rss')} 订阅 RSS</a>` : ''}
+        ${active !== 'retro' && (active !== 'blog' || publishedTime) ? `<a href="/feed.xml">${icon('rss')} RSS</a>` : ''}
       </footer>
     </div>
   </body>

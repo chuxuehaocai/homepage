@@ -10,15 +10,16 @@
       button.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(card.querySelector('a').href);
-          status.textContent = `已复制 ${name} 的链接`;
+          status.textContent = '已复制';
           button.classList.add('copied');
           clearTimeout(timer);
           timer = setTimeout(() => button.classList.remove('copied'), 1800);
         } catch {
           const path = card.querySelector('.image-card-path');
+          path.closest('details').open = true;
           path.textContent = card.querySelector('a').href;
           window.getSelection().selectAllChildren(path);
-          status.textContent = '请手动复制选中的链接';
+          status.textContent = '请复制选中的链接';
         }
       });
     }

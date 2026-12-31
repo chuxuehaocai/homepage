@@ -294,17 +294,11 @@ export async function readPosts() {
       warnings.add('frontmatter 里的日期无法解析（' + entry.name + '）：' + post.publishedAt);
     }
 
-    const plainSource = post.source
-      .replace(/```[\s\S]*?```/g, ' ')
-      .replace(/<[^>]*>/g, ' ');
-    const words = plainSource.trim().split(/\s+/).filter(Boolean).length;
-
     post.instant = publishTime.instant;
     post.iso = publishTime.iso;
     post.dateOnly = publishTime.dateOnly;
     post.publishTimeSource = explicitTime ? 'frontmatter' : 'file';
     if (!categoryIcons.has(post.category)) post.category = '其他';
-    post.readingTime = Math.max(1, Math.ceil(words / 260));
     post.html = renderMarkdown(post.source);
     post.description = post.summary || deriveDescription(post.html, post.title);
     posts.push(post);

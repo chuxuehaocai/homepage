@@ -13,7 +13,8 @@
     const platform = item.closest('section')?.querySelector('h2')?.textContent ?? '';
     const name = item.querySelector('.image-card-name') ?? item;
     const category = item.querySelector('.post-category')?.textContent.trim();
-    return { item, category, text: `${platform} ${name.textContent}`.toLowerCase() };
+    const text = [platform, name.textContent, item.dataset.search].join(' ').toLowerCase();
+    return { item, category, text };
   });
 
   function filter() {
@@ -28,9 +29,7 @@
       platform.hidden = !platform.querySelector('.game:not([hidden])');
     }
     count.hidden = platforms.length > 0 && !query;
-    count.textContent = matches
-      ? `${query ? '找到' : '共'} ${matches} ${count.dataset.unit}`
-      : '没有匹配的结果';
+    count.textContent = matches ? `${matches} ${count.dataset.unit}` : '无结果';
     clear.hidden = !input.value;
     shortcut.hidden = !clear.hidden;
   }

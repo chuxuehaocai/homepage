@@ -34,21 +34,15 @@ function tagsMarkup(tags) {
 }
 
 function postMeta(post) {
-  return `<div class="post-meta">
-    <time datetime="${escapeAttribute(post.iso)}">${escapeHtml(formatPostTime(post))}</time>
-    <span>${post.readingTime} 分钟阅读</span>
-  </div>`;
+  return `<time class="post-meta" datetime="${escapeAttribute(post.iso)}">${escapeHtml(formatPostTime(post))}</time>`;
 }
 
 function postCard(post) {
   const path = escapeAttribute(postPath(post));
-  return `<article class="post-card">
+  const keywords = [post.description, ...post.tags].join(' ').replaceAll('\n', ' ');
+  return `<article class="post-card" data-search="${escapeAttribute(keywords)}">
     ${postCategory(post.category)}
-    <div class="post-preview">
-      <h2><a href="${path}">${escapeHtml(post.title)}</a></h2>
-      <p>${escapeHtml(post.description).replaceAll('\n', '<br />')}</p>
-      ${tagsMarkup(post.tags)}
-    </div>
+    <h2 class="post-preview"><a href="${path}">${escapeHtml(post.title)}</a></h2>
     ${postMeta(post)}
     ${icon('arrow')}
   </article>`;
@@ -60,13 +54,13 @@ function archivePage(posts) {
     description: '初雪的文章与随笔。',
     canonicalPath: '/blog/',
     content: `<main class="blog-page" aria-label="最近文章">
-      ${masthead('blog', '初雪的手记', '文章')}
+      ${masthead('blog', '文章', '文章')}
       <div class="collection-bar">
         ${categoryFilter()}
-        <span class="result-count" role="status" data-unit="篇文章">共 ${posts.length} 篇文章</span>
-        <a href="/feed.xml">${icon('rss')}订阅 RSS</a>
+        <span class="result-count" role="status" data-unit="篇">${posts.length} 篇</span>
+        <a href="/feed.xml">${icon('rss')}RSS</a>
       </div>
-      ${posts.length ? `<div class="post-list">${posts.map(postCard).join('\n')}</div>` : '<p class="empty-state">还没有文章。</p>'}
+      ${posts.length ? `<div class="post-list">${posts.map(postCard).join('\n')}</div>` : '<p class="empty-state">暂无文章</p>'}
     </main>`,
   });
 }
@@ -78,7 +72,6 @@ function articlePage(post) {
     canonicalPath: postPath(post),
     publishedTime: post.iso,
     content: `<main class="post-page">
-      <a class="back-link" href="/blog/">${icon('arrow')} 所有文章</a>
       <article>
         <header class="post-header">
           ${postCategory(post.category)}
@@ -92,7 +85,7 @@ function articlePage(post) {
         <div class="post-content">${post.html}</div>
       </article>
       ${commentsMarkup()}
-      <footer class="post-navigation"><a class="back-link" href="/blog/">${icon('arrow')} 返回文章列表</a></footer>
+      <footer class="post-navigation"><a class="back-link" href="/blog/">${icon('arrow')} 返回列表</a></footer>
     </main>`,
   });
 }

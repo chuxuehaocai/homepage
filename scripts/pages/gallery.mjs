@@ -49,9 +49,9 @@ function imageCard(image) {
       <button class="icon-button copy-image" type="button" aria-label="复制图片链接" title="复制图片链接" hidden>
         ${icon('copy')}${icon('check')}
       </button>
-      <span class="image-card-path">${escapeHtml(url)}</span>
       <details>
-        <summary>引用代码</summary>
+        <summary>引用</summary>
+        <span class="image-card-path">${escapeHtml(url)}</span>
         <code class="image-card-snippet">${escapeHtml(reference)}</code>
       </details>
     </figcaption>
@@ -65,12 +65,12 @@ export async function writeImageBankPage(images) {
 
   const list = pictures.length
     ? '<div class="image-bank">\n' + pictures.map(imageCard).join('\n') + '\n</div><script src="/gallery.js" defer></script>'
-    : '<p class="empty-state">还没有图片。</p>';
+    : '<p class="empty-state">暂无图片</p>';
 
   const content = `<main class="gallery-page" aria-label="图床">
     ${masthead('images', '图床', '文件名')}
     <div class="collection-bar">
-      <span class="result-count" role="status" data-unit="张图片">共 ${pictures.length} 张图片</span>
+      <span class="result-count" role="status" data-unit="张">${pictures.length} 张</span>
       <span class="copy-status" role="status"></span>
     </div>
     ${list}

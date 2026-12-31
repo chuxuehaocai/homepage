@@ -37,10 +37,9 @@ export function commentsMarkup() {
     .join('');
 
   return '<section class="post-comments" aria-labelledby="post-comments-title">\n' +
-    '  <div class="section-heading"><h2 id="post-comments-title">评论</h2>' +
-    '<span>由 GitHub Discussions 提供</span></div>\n' +
+    '  <div class="section-heading"><h2 id="post-comments-title">评论</h2></div>\n' +
     '  <div class="giscus-mount"' + attributes + '></div>\n' +
-    '  <noscript><p class="comments-setup">评论需要启用 JavaScript。</p></noscript>\n' +
+    '  <noscript><p class="comments-setup">请启用 JavaScript 查看评论</p></noscript>\n' +
     '</section>';
 }
 
