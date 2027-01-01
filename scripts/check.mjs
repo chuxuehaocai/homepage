@@ -310,9 +310,12 @@ try {
   const essayPath = '/blog/' + encodeURIComponent('随笔') + '/';
   const archive = readFileSync(projectPath('dist', 'blog', 'index.html'), 'utf8');
   const home = readFileSync(projectPath('dist', 'index.html'), 'utf8');
-  record('首页、资料和友链的锚点均有对应目标',
-    ['home', 'about', 'friends'].every((id) =>
+  record('首页、个人介绍各章节和友链的锚点均有对应目标',
+    ['home', 'about', 'personality', 'traits', 'portrait', 'friends'].every((id) =>
       home.includes(`href="#${id}"`) && home.includes(`id="${id}"`)));
+  record('首页保留随机签名、默认文本和插画标注',
+    home.includes('src="/signature.js"') && /class="signature"[^>]*><span>[^<]+<\/span>/.test(home) &&
+    home.includes('class="animal-name"') && home.includes('class="animal-color"'));
   record('入口保留友链和联系方式', home.includes('href="https://blog.grushtom.com"') &&
     home.includes('href="mailto:chuxue@naominet.dev"') && home.includes('href="https://t.me/chuxue0x"'));
   for (const [name, page] of Object.entries({ 首页: home, 博客: archive, 文章: html, 游戏厅: retro })) {
@@ -321,9 +324,9 @@ try {
   }
   const cards = archive.match(/<article class="post-card"[^>]*>[\s\S]*?<\/article>/g) ?? [];
   const fixtureCard = cards.find((card) => card.includes('href="/blog/self-check/"'));
-  record('列表摘要仅供搜索，保留开头段落和链接文字',
+  record('列表摘要可见且可搜索，保留开头段落、换行和链接文字',
     fixtureCard?.includes('data-search="“写给世界的信 寄给世界的一封信 &amp; 问候”"') &&
-    !fixtureCard.includes('<p>'));
+    fixtureCard.includes('<p>“写给世界的信<br />寄给世界的一封信 &amp; 问候”</p>'));
   record('文章元描述含完整纯文本摘要',
     html.includes('<meta name="description" content="“写给世界的信 寄给世界的一封信 &amp; 问候”"'));
   const essay = readFileSync(projectPath('dist', 'blog', '随笔', 'index.html'), 'utf8');

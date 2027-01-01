@@ -42,7 +42,10 @@ function postCard(post) {
   const keywords = [post.description, ...post.tags].join(' ').replaceAll('\n', ' ');
   return `<article class="post-card" data-search="${escapeAttribute(keywords)}">
     ${postCategory(post.category)}
-    <h2 class="post-preview"><a href="${path}">${escapeHtml(post.title)}</a></h2>
+    <div class="post-preview">
+      <h2><a href="${path}">${escapeHtml(post.title)}</a></h2>
+      <p>${escapeHtml(post.description).replaceAll('\n', '<br />')}</p>
+    </div>
     ${postMeta(post)}
     ${icon('arrow')}
   </article>`;
