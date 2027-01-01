@@ -15,6 +15,7 @@ import views from '../api/views.js';
 
 const HOST = '127.0.0.1';
 const PORT = 4173;
+const giscusAssets = new Set(['/giscus.css', '/identity.css', '/art/dm-sans.woff2']);
 
 const MIME_TYPES = new Map([
   ['.avif', 'image/avif'],
@@ -171,6 +172,10 @@ const server = createServer(async (request, response) => {
   const contentType =
     MIME_TYPES.get(extname(result.filePath).toLowerCase()) ??
     'application/octet-stream';
+
+  if (giscusAssets.has(requestUrl.pathname)) {
+    response.setHeader('Access-Control-Allow-Origin', 'https://giscus.app');
+  }
 
   response.writeHead(200, {
     'Cache-Control': 'no-cache',

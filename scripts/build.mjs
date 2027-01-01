@@ -4,7 +4,7 @@ import { collectFiles, copyDirectory, warnMissingImages } from './lib/assets.mjs
 import { resolveGiscusCategory } from './lib/comments.mjs';
 import { readPosts } from './lib/posts.mjs';
 import { imageBankDirectory, outputDirectory, sourceDirectory, warnings } from './lib/site.mjs';
-import { writeBlog } from './pages/blog.mjs';
+import { writeBlog, writeHome } from './pages/blog.mjs';
 import { writeFeed } from './pages/feed.mjs';
 import { writeImageBankPage } from './pages/gallery.mjs';
 import { writeRetro } from './pages/retro.mjs';
@@ -29,7 +29,7 @@ const posts = await readPosts();
 
 await resolveGiscusCategory();
 warnMissingImages(posts, images, publicFiles);
-await Promise.all([writeBlog(posts), writeImageBankPage(images), writeFeed(posts), writeRetro()]);
+await Promise.all([writeHome(posts), writeBlog(posts), writeImageBankPage(images), writeFeed(posts), writeRetro()]);
 
 console.log('Copied ' + sourceDirectory + ' to ' + outputDirectory);
 console.log('Built ' + posts.length + ' posts and ' + images.length + ' image-bank files');

@@ -1,13 +1,15 @@
+import { ArcadeError, t } from './i18n.js';
+
 // JSNES masks the high address bit on cartridge reads. Keep RAM freezes
 // separate so that a code targeting $0012 never patches ROM at $8012.
 export function parseCode(text) {
   const code = text.trim().toUpperCase();
   if (/^[APZLGITYEOXUKSVN]{6}([APZLGITYEOXUKSVN]{2})?$/.test(code)) return { code };
   const match = /^([\dA-F]{4})(?::|-01-)([\dA-F]{2})(?:\?([\dA-F]{2}))?$/.exec(code);
-  if (!match) throw new Error('请输入 6 或 8 位 Game Genie 码，或十六进制地址码。');
+  if (!match) throw new ArcadeError('请输入 6 或 8 位 Game Genie 码，或十六进制地址码。');
   const [, address, data, compare] = match;
   const addr = parseInt(address, 16);
-  if (addr > 0x07ff && addr < 0x8000) throw new Error('地址范围为 RAM 0000–07FF 或 ROM 8000–FFFF。');
+  if (addr > 0x07ff && addr < 0x8000) throw new ArcadeError('地址范围为 RAM 0000–07FF 或 ROM 8000–FFFF。');
   return {
     code: `${address}:${data}${compare ? '?' + compare : ''}`,
     addr, value: parseInt(data, 16), key: compare ? parseInt(compare, 16) : undefined,
@@ -47,7 +49,7 @@ export function mountCheats(panel, game, cheats) {
     'starfall.nes': ['锁定三颗心', '0012:03'],
     'orchard.nes': ['慢速移动', '0014:18'],
   }[game.file];
-  example.textContent = preset ? `添加示例 · ${preset.join(' ')}` : '';
+  example.textContent = preset ? t('添加示例 · {name} {code}', { name: t(preset[0]), code: preset[1] }) : '';
   example.hidden = !preset;
   example.onclick = () => {
     input.value = preset[1];
@@ -56,7 +58,7 @@ export function mountCheats(panel, game, cheats) {
   function sync() {
     cheats.update(entries.values());
     const count = [...entries.values()].filter(entry => entry.enabled).length;
-    panel.querySelector('summary').textContent = count ? `金手指 · 已启用 ${count} 条` : '金手指';
+    panel.querySelector('summary').textContent = count ? t('金手指 · 已启用 {count} 条', { count }) : t('金手指');
     error.textContent = '';
   }
   function row(entry) {
@@ -68,8 +70,8 @@ export function mountCheats(panel, game, cheats) {
     toggle.onchange = () => { entry.enabled = toggle.checked; sync(); };
     label.append(toggle, ' ' + entry.code);
     const remove = document.createElement('button');
-    remove.textContent = '删除';
-    remove.setAttribute('aria-label', `删除 ${entry.code}`);
+    remove.textContent = t('删除');
+    remove.setAttribute('aria-label', t('删除 {code}', { code: entry.code }));
     remove.onclick = () => { entries.delete(entry.code); item.remove(); sync(); };
     item.append(label, remove);
     list.append(item);
@@ -78,7 +80,7 @@ export function mountCheats(panel, game, cheats) {
     event.preventDefault();
     try {
       const entry = parseCode(input.value);
-      if (entries.has(entry.code)) throw new Error('这条金手指已在列表中。');
+      if (entries.has(entry.code)) throw new ArcadeError('这条金手指已在列表中。');
       entry.enabled = true;
       entries.set(entry.code, entry);
       row(entry);

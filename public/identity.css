@@ -5,8 +5,16 @@
   font-display: swap;
 }
 
-/* Shared by the inner pages and the part of the homepage below the cover. */
-:where(body[data-section], .profile) {
+/* Shared by the site and the embedded comment thread. */
+:root {
+  --background: light-dark(#fff, #090a0e);
+  --surface: light-dark(#f2f4f8, #17191f);
+  --text: light-dark(#191c22, #f5f6fb);
+  --body: light-dark(#34383f, #d8dbe3);
+  --muted: light-dark(#5e6470, #a4a9b5);
+  --line: light-dark(#e2e5eb, #25272f);
+  --font-sc: "DM Sans", "MiSans", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-sans: var(--font-sc);
   --core: #2783ff;
   --high: #81e6ff;
   --deep: #254df3;
@@ -14,6 +22,18 @@
   --accent: light-dark(#175bcb, #91bfff);
   --ease: cubic-bezier(.2, .78, .23, 1);
   --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+:is(:root, button)[lang="zh-TW"] {
+  --font-sans: "DM Sans", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+}
+:is(:root, button)[lang="ja"] {
+  --font-sans: "DM Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", Meiryo, sans-serif;
+}
+body [lang="zh-CN"] { --font-sans: var(--font-sc); font-family: var(--font-sans); }
+body {
+  --tint: color-mix(in srgb, var(--core) 12%, var(--background));
+  --selected-background: radial-gradient(ellipse 70% 65% at 50% 120%, color-mix(in srgb, var(--core) 42%, transparent), transparent), var(--tint);
+  --focus-gradient: linear-gradient(105deg, var(--high), var(--core), var(--flare), var(--deep), var(--high)) 0 / 220% 100%;
 }
 body[data-section="images"] {
   --core: #00bd94;
@@ -28,6 +48,12 @@ body[data-section="retro"] {
   --deep: #f54137;
   --flare: #ffaada;
   --accent: light-dark(#ad4600, #ffad6e);
+}
+
+@keyframes illuminate {
+  0% { background-position: 0 0; filter: blur(8px); }
+  45% { filter: blur(3px); }
+  100% { background-position: 100% 0; filter: blur(0); }
 }
 
 /* The ellipse and the satellites echo the drawing on the cover. */

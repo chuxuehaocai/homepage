@@ -50,7 +50,7 @@ function imageCard(image) {
         ${icon('copy')}${icon('check')}
       </button>
       <details>
-        <summary>引用</summary>
+        <summary data-i18n>引用</summary>
         <span class="image-card-path">${escapeHtml(url)}</span>
         <code class="image-card-snippet">${escapeHtml(reference)}</code>
       </details>
@@ -64,13 +64,13 @@ export async function writeImageBankPage(images) {
   );
 
   const list = pictures.length
-    ? '<div class="image-bank">\n' + pictures.map(imageCard).join('\n') + '\n</div><script src="/gallery.js" defer></script>'
-    : '<p class="empty-state">暂无图片</p>';
+    ? '<div class="image-bank">\n' + pictures.map(imageCard).join('\n') + '\n</div><script type="module" src="/gallery.js"></script>'
+    : '<p class="empty-state" data-i18n>暂无图片</p>';
 
-  const content = `<main class="gallery-page" aria-label="图床">
+  const content = `<main class="gallery-page" aria-label="图床" data-i18n>
     ${masthead('images', '图床', '文件名')}
     <div class="collection-bar">
-      <span class="result-count" role="status" data-unit="张">${pictures.length} 张</span>
+      <span class="result-count" role="status" data-unit="images">${pictures.length} 张</span>
       <span class="copy-status" role="status"></span>
     </div>
     ${list}

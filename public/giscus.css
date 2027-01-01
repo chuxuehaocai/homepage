@@ -1,0 +1,277 @@
+@import "./identity.css";
+
+:root {
+  color-scheme: light dark;
+  --font-family-default: var(--font-sans);
+  --font-family-monospace: var(--mono);
+}
+
+/* Map the blog palette to Giscus's Primer tokens. */
+main {
+  --color-fg-default: var(--text);
+  --color-fg-muted: var(--muted);
+  --color-fg-subtle: var(--muted);
+  --color-canvas-default: var(--background);
+  --color-canvas-inset: var(--surface);
+  --color-canvas-subtle: var(--surface);
+  --color-canvas-overlay: light-dark(#fff, #22252e);
+  --color-border-default: var(--line);
+  --color-border-muted: var(--line);
+  --color-neutral-muted: color-mix(in srgb, var(--muted) 12%, transparent);
+  --color-accent-fg: var(--accent);
+  --color-accent-emphasis: var(--accent);
+  --color-accent-muted: color-mix(in srgb, var(--core) 45%, var(--line));
+  --color-accent-subtle: var(--tint);
+  --color-success-fg: light-dark(#106a42, #8bdcab);
+  --color-attention-fg: light-dark(#914809, #ffb375);
+  --color-attention-muted: light-dark(#ebca97, #78522f);
+  --color-attention-subtle: light-dark(#fff5dc, #382818);
+  --color-danger-fg: light-dark(#b22242, #ff9cad);
+  --color-danger-muted: light-dark(#f5b1bd, #89384c);
+  --color-danger-subtle: light-dark(#ffedf1, #391d29);
+  --color-btn-text: var(--body);
+  --color-btn-bg: var(--surface);
+  --color-btn-border: transparent;
+  --color-btn-hover-bg: var(--tint);
+  --color-btn-hover-border: transparent;
+  --color-btn-active-bg: var(--tint);
+  --color-btn-active-border: transparent;
+  --color-btn-primary-bg: var(--accent);
+  --color-btn-primary-text: var(--background);
+  --color-btn-primary-border: transparent;
+  --color-btn-primary-hover-bg: light-dark(#104eb5, #accfff);
+  --color-btn-primary-hover-border: transparent;
+  --color-btn-primary-selected-bg: light-dark(#103e97, #81b3ff);
+  --color-btn-primary-disabled-bg: var(--line);
+  --color-btn-primary-disabled-text: var(--muted);
+  --color-btn-primary-disabled-border: transparent;
+  --color-segmented-control-bg: var(--surface);
+  --color-segmented-control-button-bg: var(--tint);
+  --color-segmented-control-button-selected-border: transparent;
+  --color-social-reaction-bg-hover: var(--tint);
+  --color-social-reaction-bg-reacted-hover: var(--color-accent-muted);
+  --color-prettylights-syntax-comment: var(--muted);
+  --color-prettylights-syntax-constant: var(--color-attention-fg);
+  --color-prettylights-syntax-entity: var(--accent);
+  --color-prettylights-syntax-entity-tag: light-dark(#006974, #62dee3);
+  --color-prettylights-syntax-keyword: light-dark(#7535ae, #c6a5ff);
+  --color-prettylights-syntax-string: var(--color-success-fg);
+  --color-prettylights-syntax-variable: light-dark(#a02a61, #fda4c9);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+main :is(a, button, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+main ::selection { color: var(--background); background: var(--accent); }
+
+/* Keep the count, sort controls and reactions together, wrapping on small screens. */
+main .gsc-main { flex-flow: row wrap; align-items: center; gap: 1.25rem 1rem; padding: .25rem 0; }
+main .gsc-comments, main .gsc-header { display: contents; }
+main .gsc-left-header { order: -2; }
+main .gsc-right-header { order: -1; }
+@media (width < 38rem) {
+  main .gsc-main { row-gap: .85rem; }
+  main .gsc-left-header:has(+ .gsc-right-header) { flex-basis: 100%; }
+}
+main .gsc-loading-image, main .gsc-comments-count::before {
+  content: "";
+  width: 2.4rem;
+  height: 2.4rem;
+  background: url("./art/notes/chat.svg") center / contain no-repeat;
+}
+main .gsc-comments-count {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  font-size: clamp(1.2rem, 4vw, 1.5rem);
+  font-weight: 550;
+  letter-spacing: -.02em;
+}
+#__next .gsc-comments-count a { text-decoration: none; }
+main .gsc-comments-count a:hover { color: var(--accent); }
+main :is(.gsc-comments-count-separator, .gsc-replies-count, .gsc-reactions-count) {
+  font-size: .9rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+main .gsc-reactions { flex: 0 1 auto; margin-inline-start: auto; flex-direction: row; align-items: center; gap: .65rem; }
+main .gsc-reactions-count { white-space: nowrap; }
+main .gsc-reactions-count a { color: inherit; }
+#__next .gsc-reactions > div { flex-direction: row-reverse; margin: 0; }
+main .gsc-direct-reaction-buttons:empty { display: none; }
+main .gsc-reactions .gsc-reactions-button { width: 2.5rem; height: 2.5rem; border: 0; }
+main .gsc-reactions .gsc-reactions-button svg { width: 1.3rem; height: 1.3rem; }
+main .gsc-reactions .gsc-reactions-popover { inset-inline: auto 0; }
+main .gsc-reactions .gsc-reactions-popover.open::before { inset-inline: auto .75rem; }
+main .gsc-reactions .gsc-reactions-popover.open::after { inset-inline: auto .8125rem; }
+main .gsc-reactions-popover { border-radius: 1rem; box-shadow: 0 .5rem 1.75rem #090a0e1a; }
+main .gsc-social-reaction-summary-item { min-height: 2rem; padding-inline: .5rem; }
+main .gsc-social-reaction-summary-item.has-reacted { border-color: var(--color-accent-muted); }
+main :is(.btn, .BtnGroup, .BtnGroup-item, .gsc-pagination-button) { border-radius: 2rem; }
+main .BtnGroup-item--selected .btn { color: var(--accent); }
+
+/* One continuous editing surface, with the Markdown help and submit action on the same row. */
+main .gsc-comments .gsc-comment-box {
+  --box-radius: 2rem;
+  --box-padding: clamp(.75rem, 2.4vw, 1.1rem);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: 100%;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: .75rem;
+  padding: var(--box-padding);
+  border: 0;
+  border-radius: var(--box-radius);
+  background: var(--surface);
+}
+main .gsc-comment-box::before, main .gsc-comment-box::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+}
+main .gsc-comment-box::before { background: var(--focus-gradient); opacity: 0; }
+main .gsc-comment-box::after {
+  inset: 2px;
+  border-radius: calc(var(--box-radius) - 2px);
+  background:
+    radial-gradient(ellipse 45% 95% at 100% 110%, color-mix(in srgb, var(--flare) 15%, transparent), transparent),
+    radial-gradient(ellipse 55% 70% at 72% 120%, color-mix(in srgb, var(--core) 14%, transparent), transparent),
+    var(--surface);
+}
+main .gsc-comment-box:focus-within::before { opacity: 1; }
+main .gsc-comment-box:focus-within::after { background-color: var(--background); }
+main .gsc-comment-box .gsc-comment-box-tabs { grid-column: 1 / -1; border: 0; background: transparent; }
+#__next .gsc-comment-box-tabs > div { margin: 0; }
+#__next .gsc-comment-box-tabs button {
+  min-height: 2.4rem;
+  padding: .5rem 1.2rem;
+  border: 0;
+  border-radius: 2rem;
+  font-weight: 500;
+}
+#__next .gsc-comment-box-tabs .gsc-toolbar-item { display: grid; width: 2.4rem; padding: 0; place-items: center; }
+main .gsc-comment-box-tabs button:hover { background-color: var(--color-neutral-muted); color: var(--text); }
+main .gsc-comment-box-tabs .color-text-primary { color: var(--accent); background: var(--selected-background); }
+main .gsc-comment-box-main, main .gsc-comment-box-write { display: contents; }
+main .gsc-comment-box .form-control { border: 0; background: transparent; box-shadow: none; }
+main .gsc-comment-box :is(.gsc-comment-box-textarea, .gsc-comment-box-preview) {
+  grid-column: 1 / -1;
+  min-width: 0;
+  min-height: 7rem;
+  padding: .35rem .7rem;
+  font-size: 1rem;
+  line-height: 1.75;
+  border: 0;
+  color: var(--body);
+  caret-color: var(--accent);
+}
+main .gsc-comment-box-textarea::placeholder { color: var(--muted); opacity: 1; }
+main .gsc-comment-box-textarea-extras { padding: 0; }
+main .gsc-comment-box-markdown-hint { padding: .7rem; border-radius: 2rem; }
+main .gsc-comment-box-markdown-hint:hover { background: var(--tint); }
+main .gsc-comment-box-markdown-hint svg { width: 1.45rem; height: auto; margin: 0; }
+main .gsc-comment-box-bottom { grid-column: 2; align-self: end; margin: 0; flex-wrap: wrap; gap: .5rem; }
+/* Match the outer arc even when the iframe changes padding or font size. */
+#__next .gsc-comment-box-buttons .btn {
+  min-height: 2.75rem;
+  padding: .65rem 1.25rem;
+  border-radius: calc(var(--box-radius) - var(--box-padding));
+  font-weight: 550;
+}
+main .gsc-comment-box-buttons .btn-primary:not(:disabled) {
+  background-image: radial-gradient(ellipse 75% 95% at 18% 122%, color-mix(in srgb, var(--high) 64%, transparent), transparent);
+}
+
+/* Conversation */
+main .gsc-timeline { width: 100%; min-width: 0; }
+main .gsc-comment {
+  --thread-radius: 2rem;
+  --thread-inset: clamp(.5rem, 1.6vw, .8rem);
+  --reply-radius: calc(var(--thread-radius) - var(--thread-inset) - 1px);
+}
+#__next .gsc-comment > div { border-radius: var(--thread-radius); }
+main .gsc-comment-header { padding-top: 1rem; }
+main :is(.gsc-comment-author, .gsc-reply-author) { flex-wrap: wrap; row-gap: .3rem; }
+main :is(.gsc-comment-author, .gsc-reply-author) .link-secondary { font-size: .8125rem; text-decoration: none; }
+main :is(.gsc-comment-author, .gsc-reply-author) .link-secondary:hover { text-decoration: underline; }
+main :is(.gsc-comment-author-avatar, .gsc-reply-author-avatar) img[alt="@chuxuehaocai"] {
+  content: url("./avatar.png");
+}
+#__next :is(.gsc-comment-author, .gsc-reply-author) > div:has(.color-box-border-info) { display: inline-flex; }
+main :is(.gsc-comment-author, .gsc-reply-author) .color-box-border-info {
+  color: var(--accent);
+  background: var(--selected-background);
+  border: 0;
+  border-radius: 2rem;
+  padding: .15rem .65rem;
+}
+main .markdown { color: var(--body); font-size: 1rem; line-height: 1.8; overflow-wrap: anywhere; }
+main .markdown a { color: var(--accent); text-underline-offset: .2em; }
+main .markdown blockquote {
+  padding-inline-start: 1rem;
+  border: 0;
+  background: linear-gradient(var(--high), var(--core) 55%, var(--flare)) left / 3px 100% no-repeat;
+}
+main .markdown :is(pre, img) { border-radius: 1rem; }
+main :is(.gsc-reply-header, .gsc-comment-footer, .gsc-reply-footer) { flex-wrap: wrap; align-items: center; }
+main .gsc-comment-replies-count span { color: var(--muted); font-size: .8125rem; }
+main .gsc-comment .gsc-reactions-button {
+  width: 2.125rem;
+  height: 2.125rem;
+  border: 0;
+  background: var(--color-neutral-muted);
+}
+main .gsc-comment .gsc-reactions-button:is(:hover, :focus-visible),
+main .gsc-comment details[open] .gsc-reactions-button { color: var(--accent); background: var(--selected-background); }
+
+/* Replies share one inset surface. Keep popovers free to extend beyond it. */
+#__next .gsc-replies {
+  margin: var(--thread-inset);
+  padding: 0;
+  border: 0;
+  border-radius: var(--reply-radius);
+  background:
+    radial-gradient(ellipse 17rem 9rem at 100% 115%, color-mix(in srgb, var(--flare) 20%, transparent), transparent),
+    radial-gradient(ellipse 24rem 10rem at 72% 130%, color-mix(in srgb, var(--core) 22%, transparent), transparent),
+    var(--surface);
+}
+main .gsc-reply { padding: clamp(.75rem, 2.5vw, 1.2rem); }
+main .gsc-reply + .gsc-reply { border-top: 1px solid var(--line); }
+main .gsc-reply .gsc-tl-line { display: none; }
+main .gsc-reply-author-avatar + div { margin-inline-start: .75rem; }
+main .gsc-reply-header { min-height: 1.875rem; margin-bottom: .4rem; padding: 0; }
+main .gsc-reply-reactions { margin: 0; }
+main .gsc-reply-box { border: 0; background: transparent; padding: var(--thread-inset); }
+main .gsc-replies + .gsc-reply-box { padding-top: 0; }
+main .gsc-reply-box button {
+  border: 0;
+  border-radius: 2rem;
+  padding: .8rem 1.25rem;
+  background: var(--surface);
+}
+main .gsc-reply-box button:hover { color: var(--accent); background: var(--tint); }
+main .gsc-comment .gsc-comment-box-is-reply {
+  --box-radius: var(--reply-radius);
+  width: auto;
+  margin: var(--thread-inset);
+}
+@media (width < 30rem) {
+  #__next .gsc-reply > .flex { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .6rem; }
+  main .gsc-reply-author-avatar + div { display: contents; }
+  main .gsc-reply-header { margin: 0; }
+  main :is(.gsc-reply-content, .gsc-reply-footer) { grid-column: 1 / -1; padding: 0; }
+  main .gsc-reply-author .link-secondary { order: 1; }
+  #__next .gsc-comment-box-is-reply .btn { padding-inline: .75rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  main .gsc-comments-count::before { animation: gather-front .65s var(--ease); }
+  main .gsc-comment-box::before { transition: opacity .3s; }
+  main .gsc-comment-box:focus-within::before { animation: illuminate 1.3s var(--ease) both; }
+  main .gsc-comment-box-tabs button, main .gsc-social-reaction-summary-item, main .gsc-reply-box button { transition: color .22s, background-color .28s; }
+  main .btn-primary { transition: background-color .22s, transform .35s var(--ease); }
+  main .btn-primary:active { transform: scale(.97); }
+}

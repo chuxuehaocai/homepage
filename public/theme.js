@@ -8,24 +8,18 @@
     // Keep the default palette when storage is unavailable.
   }
 
-  let toggle;
   function apply(theme) {
     root.dataset.theme = theme;
     root.style.colorScheme = theme;
     const color = document.querySelector('meta[name="theme-color"]');
     color.content = color.dataset[theme];
-    if (toggle) {
-      const label = theme === "dark" ? "切换到亮色模式" : "切换到暗色模式";
-      toggle.setAttribute("aria-label", label);
-      toggle.title = label;
-    }
+    document.dispatchEvent(new Event("themechange"));
   }
 
   apply(saved === "light" ? "light" : "dark");
 
   document.addEventListener("DOMContentLoaded", () => {
-    toggle = document.getElementById("theme-toggle");
-    apply(root.dataset.theme);
+    const toggle = document.getElementById("theme-toggle");
     toggle.addEventListener("click", () => {
       saved = root.dataset.theme === "dark" ? "light" : "dark";
       apply(saved);

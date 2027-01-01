@@ -1,4 +1,5 @@
 import { dos, fc, soundOutput } from './engines.js';
+import { ArcadeError, t } from './i18n.js';
 
 const $ = selector => document.querySelector(selector);
 const dialog = $('dialog');
@@ -46,7 +47,7 @@ function controls(isDos, freedoom) {
     for (const [key, label] of keys) {
       const button = document.createElement('button');
       button.dataset.key = key;
-      button.textContent = label;
+      button.textContent = t(label);
       button.onpointerdown = event => {
         event.preventDefault();
         button.setPointerCapture(event.pointerId);
@@ -64,8 +65,8 @@ function pause() {
   release();
   session.paused = !session.paused;
   session.engine.pause(session.paused);
-  status.textContent = session.paused ? '已暂停' : '';
-  $('#pause').textContent = session.paused ? '继续' : '暂停';
+  status.textContent = session.paused ? t('已暂停') : '';
+  $('#pause').textContent = t(session.paused ? '继续' : '暂停');
   $('canvas').focus();
 }
 function stop() {
@@ -81,7 +82,7 @@ function stop() {
 }
 async function download(game, signal) {
   const response = await fetch('/retro/games/' + game.file, { signal });
-  if (!response.ok) throw new Error('游戏文件加载失败，请稍后重试。');
+  if (!response.ok) throw new ArcadeError('游戏文件加载失败，请稍后重试。');
   const size = Number(response.headers.get('content-length'));
   if (!response.body || size < 1024 * 1024) return response.blob();
   const reader = response.body.getReader();
@@ -92,7 +93,10 @@ async function download(game, signal) {
     if (done) break;
     chunks.push(value);
     received += value.length;
-    if (!signal.aborted) status.textContent = `下载中 ${Math.min(100, Math.floor(100 * received / size))}%`;
+    if (!signal.aborted) {
+      const progress = Math.min(100, Math.floor(100 * received / size));
+      status.textContent = t('下载中 {progress}%', { progress });
+    }
   }
   return new Blob(chunks);
 }
@@ -131,28 +135,28 @@ export async function start(game) {
   $('#title').textContent = game.title;
   dialog.classList.toggle('machine', !!game.machine);
   $('#console-tools').hidden = true;
-  $('#reset').textContent = game.machine ? '重启' : '重来';
+  $('#reset').textContent = t(game.machine ? '重启' : '重来');
   if (game.machine) {
-    $('#guide').textContent = '点击画面使用键盘和鼠标。重启或关闭前请导出文件，修改不会自动保存。';
-    canvas.setAttribute('aria-label', 'DOSBox 命令行');
+    $('#guide').textContent = t('点击画面使用键盘和鼠标。重启或关闭前请导出文件，修改不会自动保存。');
+    canvas.setAttribute('aria-label', t('DOSBox 命令行'));
     $('#pad').replaceChildren();
   } else {
-    canvas.setAttribute('aria-label', '游戏画面');
-    $('#guide').textContent = isDos ? '← → 移动 · 空格开始或发球' : '方向键移动 · X / Z 对应 A / B · 回车 Start · Shift Select';
-    if (freedoom) $('#guide').textContent = 'Esc 菜单 · 回车确认 · 方向键移动 · Ctrl 攻击 · 空格互动 · Shift 奔跑';
+    canvas.setAttribute('aria-label', t('游戏画面'));
+    $('#guide').textContent = t(isDos ? '← → 移动 · 空格开始或发球' : '方向键移动 · X / Z 对应 A / B · 回车 Start · Shift Select');
+    if (freedoom) $('#guide').textContent = t('Esc 菜单 · 回车确认 · 方向键移动 · Ctrl 攻击 · 空格互动 · Shift 奔跑');
     controls(isDos, freedoom);
   }
-  $('#pause').textContent = '暂停';
+  $('#pause').textContent = t('暂停');
   $('#pause').disabled = $('#reset').disabled = true;
   status.classList.add('loading');
-  status.textContent = '载入中…';
+  status.textContent = t('载入中…');
   if (!dialog.open) dialog.showModal();
   canvas.focus();
   function fail(message) {
     if (session !== run) return;
     if (game.cheats && [...game.cheats.values()].some(entry => entry.enabled)) {
       for (const entry of game.cheats.values()) entry.enabled = false;
-      message = '卡带运行出错，已停用金手指。请点击重来。';
+      message = t('卡带运行出错，已停用金手指。请点击重来。');
     }
     stop();
     $('#console-tools').hidden = true;
@@ -177,13 +181,13 @@ export async function start(game) {
     run.audio = soundOutput();
     let source = game.rom;
     if (source && (source.size > 8 * 1024 * 1024 || !/\.nes$/i.test(source.name))) {
-      return fail('请选择不超过 8 MB 的 .nes 文件。');
+      return fail(t('请选择不超过 8 MB 的 .nes 文件。'));
     }
     if (!source && !game.machine) {
       game.bundle ??= await download(game, run.controller.signal);
       source = game.bundle;
       if (session !== run) return;
-      if (freedoom) status.textContent = '正在启动 Freedoom…';
+      if (freedoom) status.textContent = t('正在启动 Freedoom…');
     }
     const bytes = game.machine ? await game.machine.load() : new Uint8Array(await source.arrayBuffer());
     if (session !== run) return;
@@ -197,7 +201,7 @@ export async function start(game) {
   } catch (error) {
     if (run.stopped) return;
     console.error(error);
-    fail(/[\u4e00-\u9fff]/.test(error.message) ? error.message : '启动失败，请刷新页面后重试。');
+    fail(error instanceof ArcadeError ? error.message : t('启动失败，请刷新页面后重试。'));
   }
 }
 

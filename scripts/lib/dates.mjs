@@ -1,4 +1,4 @@
-const siteTimeZone = process.env.SITE_TIME_ZONE ?? 'Asia/Shanghai';
+export const siteTimeZone = process.env.SITE_TIME_ZONE ?? 'Asia/Shanghai';
 
 const zoneFormatter = new Intl.DateTimeFormat('en-US', {
   timeZone: siteTimeZone,

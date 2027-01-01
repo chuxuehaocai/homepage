@@ -1,3 +1,5 @@
+import { ArcadeError, t } from './i18n.js';
+
 // js-dos uses GLFW key codes. DOSBox interprets these as physical US keys.
 export const dosKeys = {
   Space: 32, Quote: 39, Comma: 44, Minus: 45, Period: 46, Slash: 47, Semicolon: 59,
@@ -32,7 +34,7 @@ export function blankFloppy() {
 
 function checkFloppy(file, letter) {
   if (![160, 180, 320, 360, 720, 1200, 1440, 2880].includes(file.size / 1024)) {
-    throw new Error(`${letter}: 请选择标准大小的原始软盘镜像，例如 720 KB 或 1.44 MB。`);
+    throw new ArcadeError('{letter}: 请选择标准大小的原始软盘镜像，例如 720 KB 或 1.44 MB。', { letter });
   }
 }
 
@@ -42,7 +44,7 @@ export function settings(form) {
   const a = controls.floppyA.files[0];
   const b = controls.floppyB.files[0];
   const iso = controls.iso.files[0];
-  if (boot && !a) throw new Error('请为 A: 选择可引导的软盘镜像。');
+  if (boot && !a) throw new ArcadeError('请为 A: 选择可引导的软盘镜像。');
   const blank = !a && controls.blank.checked;
   const media = new Map();
   for (const [letter, file] of [['A', a], ['B', b]]) {
@@ -54,15 +56,15 @@ export function settings(form) {
   for (const file of [...controls.files.files, ...controls.folder.files]) {
     const path = (file.webkitRelativePath || file.name).toUpperCase();
     if (path.split('/').some(part => !part || /^\.+$/.test(part) || part === '.JSDOS' || /[:\\\x00-\x1f]/.test(part))) {
-      throw new Error('请检查目录和文件名。');
+      throw new ArcadeError('请检查目录和文件名。');
     }
     if (media.has(path) || ['DISKA.IMG', 'DISKB.IMG', 'CDROM.ISO'].includes(path)) {
-      throw new Error(`C: 文件名重复或已保留，请重命名 ${path}。`);
+      throw new ArcadeError('C: 文件名重复或已保留，请重命名 {path}。', { path });
     }
     media.set(path, file);
   }
   if ([...media.values()].reduce((size, file) => size + file.size, 0) > 256 * 1024 ** 2) {
-    throw new Error('所选文件总计超过 256 MB，请减少文件。');
+    throw new ArcadeError('所选文件总计超过 256 MB，请减少文件。');
   }
   const commands = ['@echo off', 'mount c .', 'c:', 'cls'];
   if (boot) commands.push('boot c:\\diska.img' + (b ? ' c:\\diskb.img' : ''));
@@ -95,7 +97,7 @@ const shifted = '~!@#$%^&*()_+{}|:"<>?';
 const plain = "`1234567890-=[]\\;',./";
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function typeLine(run, text) {
-  if (/[^ -~]/.test(text)) throw new Error('命令只支持英文、数字和半角符号。');
+  if (/[^ -~]/.test(text)) throw new ArcadeError('命令只支持英文、数字和半角符号。');
   const ci = run.engine.ci;
   for (const char of text + '\n') {
     if (run.stopped || run.paused) return;
@@ -167,14 +169,14 @@ export function connectConsole(run, canvas, dialog, machine) {
       const bytes = new Uint8Array(await file.arrayBuffer());
       if (run.stopped) return;
       await ci.fsWriteFile(path, bytes);
-      note.textContent = '正在换盘…';
+      note.textContent = t('正在换盘…');
       for (const line of [`mount -u ${letter}`, 'rescan', `imgmount ${letter} c:\\${path} -t floppy`]) {
         if (run.stopped || run.paused) return;
         await typeLine(run, line.toLowerCase());
         await delay(120);
       }
       if (run.stopped) return;
-      note.textContent = `${letter}: 新镜像为 ${path}，请查看 DOS 挂载结果。`;
+      note.textContent = t('{letter}: 新镜像为 {path}，请查看 DOS 挂载结果。', { letter, path });
       swap.hidden = true;
       focus();
     } catch (error) { note.textContent = error.message; }
@@ -188,8 +190,8 @@ export function connectConsole(run, canvas, dialog, machine) {
       const names = [...paths(tree)];
       picker.replaceChildren(...names.map(path => new Option(path, path)));
       $('#export').hidden = names.length === 0;
-      note.textContent = names.length ? '先在 DOS 中保存并关闭文件，再下载副本。' : '当前没有可导出的文件。';
-    } catch { note.textContent = '读取目录失败，请重试。'; }
+      note.textContent = t(names.length ? '先在 DOS 中保存并关闭文件，再下载副本。' : '当前没有可导出的文件。');
+    } catch { note.textContent = t('读取目录失败，请重试。'); }
   };
   $('#export').onsubmit = async event => {
     event.preventDefault();
@@ -202,7 +204,7 @@ export function connectConsole(run, canvas, dialog, machine) {
       link.download = path.split('/').pop();
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-    } catch { note.textContent = '下载失败，请刷新文件清单。'; }
+    } catch { note.textContent = t('下载失败，请刷新文件清单。'); }
   };
   $('#full').hidden = !document.fullscreenEnabled;
   $('#full').onclick = async () => {

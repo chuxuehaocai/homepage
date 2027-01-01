@@ -21,77 +21,77 @@ const icons = {
 };
 
 function card([file, title, alias]) {
-  return `<button class="game" data-file="${file}" data-search="${alias}">
+  return `<button class="game" data-file="${file}" data-search="${title} ${alias}">
     <span class="game-art"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="${icons[file.split('.')[0]]}"/></svg></span>
-    <strong class="game-name">${title}</strong>
+    <strong data-i18n="retro" class="game-name">${title}</strong>
     <span class="play" aria-hidden="true"></span>
   </button>`;
 }
 
-const content = `<main class="arcade" aria-label="游戏列表">
+const content = `<main data-i18n="retro" class="arcade" aria-label="游戏列表">
   ${masthead('retro', '复古游戏厅', '游戏')}
-  <div class="result-count" role="status" data-unit="款" hidden></div>
+  <div class="result-count" role="status" data-unit="games" hidden></div>
   <section class="dos"><div class="section-heading"><h2>DOS</h2></div>
     <div class="games">${games.filter(([file]) => file.endsWith('.jsdos')).map(card).join('')}</div>
     <form id="machine">
       <div class="machine-row"><strong>DOSBox</strong>
-        <button class="outline" type="submit" aria-label="启动 DOSBox">启动</button></div>
-      <details id="drives"><summary>启动设置</summary>
+        <button data-i18n="retro" class="outline" type="submit" aria-label="启动 DOSBox">启动</button></div>
+      <details id="drives"><summary data-i18n="retro">启动设置</summary>
         <div class="drive-grid">
-          <label>A: 软盘 <input type="file" name="floppyA" accept=".img,.ima,.dsk,.vfd" /></label>
-          <label>B: 软盘 <input type="file" name="floppyB" accept=".img,.ima,.dsk,.vfd" /></label>
-          <label>C: 文件 <input type="file" multiple name="files" /></label>
-          <label>C: 目录 <input type="file" multiple webkitdirectory name="folder" /></label>
-          <label>D: 光盘 <input type="file" name="iso" accept=".iso" /></label>
-          <label>启动方式 <select name="boot"><option value="dos">内置 DOS</option><option value="floppy">从 A: 引导</option></select></label>
-          <label>内存 <select name="memory"><option>16</option><option>32</option><option>64</option><option>4</option></select> MB</label>
-          <label>CPU 周期 <select name="cycles"><option value="auto">自动</option><option>3000</option><option>12000</option><option>30000</option><option value="max">最大</option></select></label>
+          <label data-i18n="retro">A: 软盘 <input type="file" name="floppyA" accept=".img,.ima,.dsk,.vfd" /></label>
+          <label data-i18n="retro">B: 软盘 <input type="file" name="floppyB" accept=".img,.ima,.dsk,.vfd" /></label>
+          <label data-i18n="retro">C: 文件 <input type="file" multiple name="files" /></label>
+          <label data-i18n="retro">C: 目录 <input type="file" multiple webkitdirectory name="folder" /></label>
+          <label data-i18n="retro">D: 光盘 <input type="file" name="iso" accept=".iso" /></label>
+          <label data-i18n="retro">启动方式 <select name="boot"><option data-i18n="retro" value="dos">内置 DOS</option><option data-i18n="retro" value="floppy">从 A: 引导</option></select></label>
+          <label data-i18n="retro">内存 <select name="memory"><option>16</option><option>32</option><option>64</option><option>4</option></select> MB</label>
+          <label data-i18n="retro">CPU 周期 <select name="cycles"><option data-i18n="retro" value="auto">自动</option><option>3000</option><option>12000</option><option>30000</option><option data-i18n="retro" value="max">最大</option></select></label>
         </div>
-        <label><input type="checkbox" name="blank" /> A: 为空时创建 1.44 MB 软盘</label>
-        <p>文件仅在本机使用，合计最多 256 MB。从 A: 引导时，虚拟 C: 和 D: 不可用。</p>
-        <button type="reset">重置</button><button type="submit">按设置启动</button>
+        <label data-i18n="retro"><input type="checkbox" name="blank" /> A: 为空时创建 1.44 MB 软盘</label>
+        <p data-i18n="retro">文件仅在本机使用，合计最多 256 MB。从 A: 引导时，虚拟 C: 和 D: 不可用。</p>
+        <button data-i18n="retro" type="reset">重置</button><button data-i18n="retro" type="submit">按设置启动</button>
       </details>
       <p role="alert" id="setup-error"></p>
     </form>
   </section>
   <section class="fc"><div class="section-heading"><h2>FC</h2></div>
     <div class="games">${games.filter(([file]) => file.endsWith('.nes')).map(card).join('')}</div>
-    <div id="drop"><strong>拖入 .nes 文件</strong>
-      <input hidden type="file" id="rom" accept=".nes" /><button id="choose">选择 ROM</button>
+    <div id="drop"><strong data-i18n="retro">拖入 .nes 文件</strong>
+      <input hidden type="file" id="rom" accept=".nes" /><button data-i18n="retro" id="choose">选择 ROM</button>
     </div>
   </section>
   <noscript>请启用 JavaScript</noscript>
-  <details><summary>许可</summary>
-    <p>ROM 仅在本机运行，部分芯片不兼容。</p>
-    <p><a href="https://github.com/freedoom/freedoom/releases/tag/v0.13.0">Freedoom 0.13.0</a> · <a href="/retro/games/freedoom-license.txt">许可</a>　
-    <a href="https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.4/html/en/games/boom/20250409.8/index.html">Boom 2.02a</a> · <a href="/retro/games/boom-source.zip" download>GPL-2.0 源码</a></p>
+  <details><summary data-i18n="retro">许可</summary>
+    <p data-i18n="retro">ROM 仅在本机运行，部分芯片不兼容。</p>
+    <p><a href="https://github.com/freedoom/freedoom/releases/tag/v0.13.0">Freedoom 0.13.0</a> · <a data-i18n="retro" href="/retro/games/freedoom-license.txt">许可</a>　
+    <a href="https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.4/html/en/games/boom/20250409.8/index.html">Boom 2.02a</a> · <a data-i18n="retro" href="/retro/games/boom-source.zip" download>GPL-2.0 源码</a></p>
     <p><a href="https://github.com/js-dos/emulators/tree/e6f4e5449a5b17ae3ea0fdccfd453c8d299e9ea5">js-dos / emulators 8.5.3</a> · <a href="/retro/vendor/emulators.txt">GPL-2.0</a>　
     <a href="https://github.com/bfirsh/jsnes">JSNES</a> · <a href="/retro/vendor/jsnes.txt">Apache-2.0</a></p>
   </details>
 </main>
 <dialog aria-labelledby="title">
-  <div class="bar"><strong id="title"></strong><button id="pause">暂停</button><button id="reset">重来</button><button id="close" autofocus>关闭</button></div>
-  <div class="screen"><canvas width="256" height="240" tabindex="0" aria-label="游戏画面"></canvas><div id="status" role="status"></div></div>
+  <div class="bar"><strong id="title"></strong><button data-i18n="retro" id="pause">暂停</button><button data-i18n="retro" id="reset">重来</button><button data-i18n="retro" id="close" autofocus>关闭</button></div>
+  <div class="screen"><canvas data-i18n="retro" width="256" height="240" tabindex="0" aria-label="游戏画面"></canvas><div id="status" role="status"></div></div>
   <p id="guide"></p>
-  <div id="pad" aria-label="触屏手柄"></div>
+  <div data-i18n="retro" id="pad" aria-label="触屏手柄"></div>
   <details id="cheats" hidden>
-    <summary>金手指</summary>
-    <form><input aria-label="金手指代码" placeholder="Game Genie 或 地址:数值" maxlength="16" autocomplete="off" spellcheck="false" required /><button>添加</button></form>
+    <summary data-i18n="retro">金手指</summary>
+    <form><input data-i18n="retro" aria-label="金手指代码" placeholder="Game Genie 或 地址:数值" maxlength="16" autocomplete="off" spellcheck="false" required /><button data-i18n="retro">添加</button></form>
     <div role="alert"></div>
     <button class="example" hidden></button>
     <ul></ul>
-    <p>Game Genie：6 或 8 位。十六进制：AAAA:VV、AAAA:VV?CC、AAAA-01-VV。CC 为原值。</p>
-    <p>重来保留代码，关闭清空。停用后可能需重来才能恢复数值。</p>
+    <p data-i18n="retro">Game Genie：6 或 8 位。十六进制：AAAA:VV、AAAA:VV?CC、AAAA-01-VV。CC 为原值。</p>
+    <p data-i18n="retro">重来保留代码，关闭清空。停用后可能需重来才能恢复数值。</p>
   </details>
   <div id="console-tools" hidden>
-    <form id="command"><input aria-label="发送到 DOS 的键盘输入" placeholder="DOS 命令" maxlength="126" autocomplete="off" autocapitalize="off" spellcheck="false" /><button>发送</button></form>
-    <div class="console-actions"><button id="esc">Esc</button><button id="full">全屏</button><button id="swap">换盘</button><button id="browse">导出</button></div>
+    <form id="command"><input data-i18n="retro" aria-label="发送到 DOS 的键盘输入" placeholder="DOS 命令" maxlength="126" autocomplete="off" autocapitalize="off" spellcheck="false" /><button data-i18n="retro">发送</button></form>
+    <div class="console-actions"><button id="esc">Esc</button><button data-i18n="retro" id="full">全屏</button><button data-i18n="retro" id="swap">换盘</button><button data-i18n="retro" id="browse">导出</button></div>
     <form id="swap-form" hidden>
-      <p>请先回到空白的 DOS 提示符。换盘后仍可导出原镜像。</p>
-      <select aria-label="软驱"><option>A</option><option>B</option></select>
-      <input aria-label="软盘镜像" type="file" required accept=".img,.ima,.dsk,.vfd" /><button>挂载</button>
+      <p data-i18n="retro">请先回到空白的 DOS 提示符。换盘后仍可导出原镜像。</p>
+      <select data-i18n="retro" aria-label="软驱"><option>A</option><option>B</option></select>
+      <input data-i18n="retro" aria-label="软盘镜像" type="file" required accept=".img,.ima,.dsk,.vfd" /><button data-i18n="retro">挂载</button>
     </form>
-    <form id="export" hidden><select aria-label="选择要导出的文件"></select><button>下载</button></form>
+    <form id="export" hidden><select data-i18n="retro" aria-label="选择要导出的文件"></select><button data-i18n="retro">下载</button></form>
     <p id="console-note" role="status"></p>
   </div>
 </dialog>`;

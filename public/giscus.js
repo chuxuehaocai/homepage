@@ -1,15 +1,21 @@
+import { t } from './i18n.js';
+
 (() => {
   const mount = document.querySelector("[data-giscus]");
   if (!mount) return;
 
   const origin = "https://giscus.app";
-  const isDark = () => document.documentElement.dataset.theme === "dark";
-  const themeName = (dark) => (dark ? "dark" : "light");
   const categoryId = mount.dataset.categoryId;
 
   if (!categoryId) {
-    mount.innerHTML = '<p class="comments-setup">评论区还没启用：给仓库安装 giscus App，' +
-      '然后重新构建（或提供 <code>GISCUS_CATEGORY_ID</code>）。</p>';
+    const hint = document.createElement('p');
+    hint.className = 'comments-setup';
+    const render = () => {
+      hint.textContent = t('请安装 giscus App 并重新构建，或设置 GISCUS_CATEGORY_ID。');
+    };
+    mount.append(hint);
+    document.addEventListener('localechange', render);
+    render();
     return;
   }
 
@@ -28,8 +34,8 @@
     reactionsEnabled: mount.dataset.reactionsEnabled || "1",
     emitMetadata: "0",
     inputPosition: mount.dataset.inputPosition || "top",
-    theme: themeName(isDark()),
-    lang: mount.dataset.lang || "zh-CN",
+    // iframe 继承博客的 color-scheme，主题中的 light-dark() 跟随站点切换。
+    theme: new URL("/giscus.css", location.origin).href,
     loading: "lazy",
   };
 
@@ -37,10 +43,28 @@
     if (value) script.dataset[key] = value;
   }
 
-  const load = () => {
-    script.dataset.theme = themeName(isDark());
-    mount.appendChild(script);
-  };
+  function syncLanguage() {
+    const lang = document.documentElement.lang || mount.dataset.lang;
+    script.dataset.lang = mount.dataset.lang = lang;
+    const frame = mount.querySelector('iframe.giscus-frame');
+    if (!frame) return;
+    frame.title = t('评论');
+    frame.contentWindow.postMessage({ giscus: { setConfig: { lang } } }, origin);
+  }
+
+  document.addEventListener('localechange', syncLanguage);
+  syncLanguage();
+  script.addEventListener('load', () => {
+    const frame = mount.querySelector('iframe.giscus-frame');
+    if (!frame) return;
+    frame.title = t('评论');
+    // The language may change while the lazy iframe is still loading.
+    const initial = script.dataset.lang;
+    frame.addEventListener('load', () => {
+      if (initial !== document.documentElement.lang) syncLanguage();
+    }, { once: true });
+  });
+  const load = () => mount.appendChild(script);
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return;
@@ -49,29 +73,4 @@
     }, { rootMargin: '160px' });
     observer.observe(mount);
   } else load();
-
-  // 跟随站点的亮暗切换：giscus 只接受 postMessage 更新主题。
-  const syncTheme = () => {
-    const frame = document.querySelector("iframe.giscus-frame");
-    if (!frame || !frame.contentWindow) return;
-
-    frame.contentWindow.postMessage(
-      { giscus: { setConfig: { theme: themeName(isDark()) } } },
-      origin,
-    );
-  };
-
-  new MutationObserver(syncTheme).observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["data-theme"],
-  });
-
-  // iframe 是异步插入的，插入后再对齐一次，避免首屏主题和站点不一致。
-  new MutationObserver(() => {
-    const frame = document.querySelector("iframe.giscus-frame");
-    if (frame) {
-      frame.addEventListener("load", syncTheme, { once: true });
-      syncTheme();
-    }
-  }).observe(mount, { childList: true });
 })();

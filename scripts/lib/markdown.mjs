@@ -451,7 +451,7 @@ function renderQuotes(entries) {
   return inner ? '<blockquote>' + inner + '</blockquote>' : '';
 }
 
-export function renderMarkdown(source) {
+export function renderMarkdown(source, headings = []) {
   const lines = String(source)
     .replace(/\r\n/g, '\n')
     // 代码示例里的 HTML 注释也是源码，只有围栏外的注释需要移除。
@@ -606,7 +606,12 @@ export function renderMarkdown(source) {
     if (heading) {
       breakBlocks();
       const level = heading[1].length;
-      html.push('<h' + level + '>' + renderInline(heading[2]) + '</h' + level + '>');
+      const id = `section-${headings.length + 1}`;
+      const content = renderInline(heading[2]);
+      // Keep escaped text without nesting another link inside the TOC link.
+      const label = content.replace(/<[^>]+>/g, '').trim() || `小节 ${headings.length + 1}`;
+      headings.push({ id, level, label });
+      html.push(`<h${level} id="${id}" tabindex="-1">${content}</h${level}>`);
       continue;
     }
 

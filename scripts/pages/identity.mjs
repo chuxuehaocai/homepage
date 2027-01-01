@@ -1,8 +1,9 @@
 const paths = {
   external: 'M6 18 18 6M7 6h11v11',
   arrow: 'M4 12h16m-7-7 7 7-7 7',
+  list: 'M8 5h13M8 12h13M8 19h13M3 5h.3M3 12h.3M3 19h.3',
   sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5',
-  moon: 'M20.5 14.4A9 9 0 0 1 9.6 3.5a8.3 8.3 0 0 0 10.9 10.9Z',
+  globe: 'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM2.5 12h19M12 2.5c-5.3 5-5.3 14 0 19 5.3-5 5.3-14 0-19Z',
   search: 'M17.5 10.5a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM16 16l5 5',
   close: 'M6 6l12 12M6 18 18 6',
   rss: 'M4 5a15 15 0 0 1 15 15M4 11a9 9 0 0 1 9 9M6.5 19a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0Z',
@@ -13,6 +14,13 @@ const paths = {
 
 export function icon(name) {
   return `<svg class="icon icon-${name}" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="${paths[name]}"/></svg>`;
+}
+
+export function moonIcon() {
+  return `<svg class="icon icon-moon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+    <path d="M10.2 2.35a.8.8 0 0 1 .87 1.19A8.1 8.1 0 0 0 20.5 15a.8.8 0 0 1 .96 1.09A10 10 0 1 1 10.2 2.35Z"/>
+    <path class="moon-star" d="M17.5 2.35c.18 0 .33.12.38.31.6 2.6 1.24 3.24 3.84 3.84a.39.39 0 0 1 0 .76c-2.6.6-3.24 1.24-3.84 3.84a.39.39 0 0 1-.76 0c-.6-2.6-1.24-3.24-3.84-3.84a.39.39 0 0 1 0-.76c2.6-.6 3.24-1.24 3.84-3.84.05-.19.2-.31.38-.31Z"/>
+  </svg>`;
 }
 
 const emblems = {
@@ -72,12 +80,12 @@ function illustration(section) {
 export function masthead(section, title, subject) {
   return `<div class="masthead">
     <div class="masthead-copy">
-      <h1>${title}</h1>
+      <h1 data-i18n>${title}</h1>
       <search class="search" hidden>
         ${icon('search')}
-        <input type="search" placeholder="搜索${subject}" aria-label="搜索${subject}" aria-keyshortcuts="/" autocomplete="off" />
+        <input type="search" placeholder="搜索${subject}" aria-label="搜索${subject}" data-i18n aria-keyshortcuts="/" autocomplete="off" />
         <kbd aria-hidden="true">/</kbd>
-        <button type="button" class="icon-button" aria-label="清空搜索" hidden>${icon('close')}</button>
+        <button type="button" class="icon-button" aria-label="清空搜索" data-i18n hidden>${icon('close')}</button>
       </search>
     </div>
     ${illustration(section)}

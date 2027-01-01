@@ -1,16 +1,28 @@
+import { t } from './i18n.js';
+
 (() => {
   const status = document.querySelector('.copy-status');
   if (navigator.clipboard?.writeText) {
-    for (const button of document.querySelectorAll('.copy-image')) {
+    const buttons = document.querySelectorAll('.copy-image');
+    let feedback = '';
+    function renderLabels() {
+      for (const button of buttons) {
+        const name = button.closest('figure').querySelector('.image-card-name').textContent;
+        button.setAttribute('aria-label', t('复制 {name} 的链接', { name }));
+        button.title = t('复制图片链接');
+      }
+      status.textContent = t(feedback);
+    }
+    document.addEventListener('localechange', renderLabels);
+    renderLabels();
+    for (const button of buttons) {
       const card = button.closest('figure');
-      const name = card.querySelector('.image-card-name').textContent;
       button.hidden = false;
-      button.setAttribute('aria-label', `复制 ${name} 的链接`);
       let timer;
       button.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(card.querySelector('a').href);
-          status.textContent = '已复制';
+          feedback = '已复制';
           button.classList.add('copied');
           clearTimeout(timer);
           timer = setTimeout(() => button.classList.remove('copied'), 1800);
@@ -19,8 +31,9 @@
           path.closest('details').open = true;
           path.textContent = card.querySelector('a').href;
           window.getSelection().selectAllChildren(path);
-          status.textContent = '请复制选中的链接';
+          feedback = '请复制选中的链接';
         }
+        status.textContent = t(feedback);
       });
     }
   }

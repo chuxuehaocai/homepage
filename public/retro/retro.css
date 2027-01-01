@@ -85,15 +85,26 @@ details, #guide, #console-note { color: var(--muted); font-size: .925rem; line-h
 .drive-grid { display: grid; gap: .85rem; margin: .85rem 0 1.25rem; }
 .drive-grid label { display: flex; gap: .75rem; align-items: center; white-space: nowrap; color: var(--body); }
 input, select { accent-color: var(--accent); font: inherit; color: var(--body); min-width: 0; max-width: 100%; }
-.drive-grid input, .drive-grid select { margin-left: auto; width: 73%; }
-input::file-selector-button, select, #command input, #cheats form input {
+.drive-grid .file-picker, .drive-grid select { margin-left: auto; width: 73%; }
+.file-picker, select, #command input, #cheats form input {
   padding: .6rem;
   color: var(--text);
   background: var(--background);
   border: 1px solid var(--line);
   border-radius: .8rem;
 }
-input::file-selector-button { cursor: pointer; margin-right: .65rem; }
+.file-picker {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--accent);
+}
+.file-picker:hover { border-color: var(--accent); }
+.file-picker:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.file-picker input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.file-picker input::file-selector-button { cursor: pointer; }
 #drives button { margin-right: .9rem; }
 #drives [type=reset] { color: var(--muted); }
 #drives button:hover { color: var(--background); background: var(--accent); }
@@ -132,7 +143,7 @@ dialog.machine { width: min(50rem, 100%); }
 #console-tools { margin-top: .8rem; font-size: .9rem; }
 #command, #export:not([hidden]), #swap-form:not([hidden]), .console-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem; }
 #swap-form p { width: 100%; color: var(--muted); margin: .5rem 0; }
-#swap-form input { flex: 1; }
+#swap-form .file-picker { flex: 1; }
 #command input, #export select { flex: 1; font-family: var(--mono); }
 #browse { margin-left: auto; }
 #cheats { margin-top: .85rem; border-top: 1px solid var(--line); padding-top: .25rem; }
@@ -211,4 +222,10 @@ dialog.machine { width: min(50rem, 100%); }
 }
 @media (max-width: 23rem) {
   #pad button { min-width: 2.25rem; padding-inline: .3rem; }
+  .bar { flex-wrap: wrap; }
+  .bar strong { flex-basis: 100%; }
+  .bar button { flex: 1; }
+  #pad .actions button { font-size: .8rem; }
+  .drive-grid { gap: .65rem; }
+  .drive-grid label { gap: .4rem; }
 }

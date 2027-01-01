@@ -1,21 +1,32 @@
+import { formatCount, t } from './i18n.js';
+
 (() => {
   const search = document.querySelector('.search');
   const items = Array.from(document.querySelectorAll('.post-card, .image-card, .game'));
-  if (!items.length) return;
-
+  const count = document.querySelector('.result-count');
+  if (!items.length) {
+    const showEmpty = () => { count.textContent = formatCount(count.dataset.unit, 0); };
+    document.addEventListener('localechange', showEmpty);
+    showEmpty();
+    return;
+  }
   const input = search.querySelector('input');
   const clear = search.querySelector('button');
   const shortcut = search.querySelector('kbd');
-  const count = document.querySelector('.result-count');
   const categories = document.querySelector('.category-filter');
   const platforms = document.querySelectorAll('.arcade > section');
-  const entries = items.map(item => {
-    const platform = item.closest('section')?.querySelector('h2')?.textContent ?? '';
-    const name = item.querySelector('.image-card-name') ?? item;
-    const category = item.querySelector('.post-category')?.textContent.trim();
-    const text = [platform, name.textContent, item.dataset.search].join(' ').toLowerCase();
-    return { item, category, text };
-  });
+  let entries;
+
+  function indexItems() {
+    entries = items.map(item => {
+      const platform = item.closest('section')?.querySelector('h2')?.textContent;
+      const name = item.querySelector('.image-card-name') ?? item;
+      const { category, search } = item.dataset;
+      const text = [platform, name.textContent, category, search].join(' ').toLowerCase();
+      return { item, category, text };
+    });
+    filter();
+  }
 
   function filter() {
     const query = input.value.trim().toLowerCase();
@@ -29,7 +40,7 @@
       platform.hidden = !platform.querySelector('.game:not([hidden])');
     }
     count.hidden = platforms.length > 0 && !query;
-    count.textContent = matches ? `${matches} ${count.dataset.unit}` : '无结果';
+    count.textContent = matches ? formatCount(count.dataset.unit, matches) : t('无结果');
     clear.hidden = !input.value;
     shortcut.hidden = !clear.hidden;
   }
@@ -51,5 +62,6 @@
     input.focus();
   });
   search.hidden = false;
-  filter();
+  document.addEventListener('localechange', indexItems);
+  indexItems();
 })();

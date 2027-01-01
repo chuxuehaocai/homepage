@@ -1,3 +1,5 @@
+import { ArcadeError, t } from './i18n.js';
+
 // Queue short PCM blocks on the audio clock, limiting latency after a slow frame.
 export function soundOutput() {
   if (!window.AudioContext) return null;
@@ -45,7 +47,7 @@ export async function dos(bytes, ctx, audio, fail, keyboard) {
     ctx.putImageData(image, 0, 0);
   });
   ci.events().onSoundPush(samples => audio?.play(samples, ci.soundFrequency()));
-  ci.events().onExit(() => fail('DOSBox 已退出。'));
+  ci.events().onExit(() => fail(t('DOSBox 已退出。')));
   return {
     ci, keys, input: (key, down) => ci.sendKeyEvent(keys[key], down),
     pause: paused => paused ? ci.pause() : ci.resume(),
@@ -56,7 +58,7 @@ export async function dos(bytes, ctx, audio, fail, keyboard) {
 export async function fc(bytes, ctx, audio, fail) {
   const size = 16 + (bytes[6] & 4 ? 512 : 0) + bytes[4] * 16384 + bytes[5] * 8192;
   if (bytes.length < 16 || bytes[0] !== 78 || bytes[1] !== 69 || bytes[2] !== 83 || bytes[3] !== 26 || !bytes[4] || bytes.length < size) {
-    throw new Error('无法读取卡带，请选择完整、未压缩的 .nes 文件。');
+    throw new ArcadeError('无法读取卡带，请选择完整、未压缩的 .nes 文件。');
   }
   const { default: { NES } } = await import('./vendor/jsnes.js');
   const { createCheats, mountCheats } = await import('./cheats.js');
@@ -83,7 +85,7 @@ export async function fc(bytes, ctx, audio, fail) {
     },
   });
   try { nes.loadROM(bytes); }
-  catch { throw new Error('无法载入此卡带，请检查 ROM 格式或芯片兼容性。'); }
+  catch { throw new ArcadeError('无法载入此卡带，请检查 ROM 格式或芯片兼容性。'); }
   const cheats = createCheats(nes);
   // A short tap can start and finish between two frames. Let the console
   // sample every press at least once before releasing it.
@@ -102,7 +104,7 @@ export async function fc(bytes, ctx, audio, fail) {
         next += 1000 / 60;
       }
       id = requestAnimationFrame(tick);
-    } catch { fail('卡带运行出错，请尝试其他 ROM。'); }
+    } catch { fail(t('卡带运行出错，请尝试其他 ROM。')); }
   }
   id = requestAnimationFrame(tick);
   return {

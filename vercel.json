@@ -10,6 +10,15 @@
   },
   "headers": [
     {
+      "source": "/(giscus\\.css|identity\\.css|art/dm-sans\\.woff2)",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "https://giscus.app"
+        }
+      ]
+    },
+    {
       "source": "/images/(.*)",
       "headers": [
         {

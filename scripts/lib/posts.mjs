@@ -299,7 +299,8 @@ export async function readPosts() {
     post.dateOnly = publishTime.dateOnly;
     post.publishTimeSource = explicitTime ? 'frontmatter' : 'file';
     if (!categoryIcons.has(post.category)) post.category = '其他';
-    post.html = renderMarkdown(post.source);
+    post.headings = [];
+    post.html = renderMarkdown(post.source, post.headings);
     post.description = post.summary || deriveDescription(post.html, post.title);
     posts.push(post);
   }

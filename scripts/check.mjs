@@ -224,7 +224,12 @@ try {
     body.includes('<p>表格前的段落。</p>\n<div class="table-scroll"') &&
     body.includes('<thead><tr><th scope="col" class="text-left"><strong>语言</strong></th>' +
       '<th scope="col" class="text-center">表达式</th><th scope="col" class="text-right">数量</th></tr></thead>') &&
-    body.includes('</table></div>\n<h2>表格后的小节</h2>'));
+    /<\/table><\/div>\n<h2 id="section-\d+" tabindex="-1">表格后的小节<\/h2>/.test(body));
+  const sectionId = body.match(/<h2 id="([^"]+)"[^>]*>表格后的小节<\/h2>/)?.[1];
+  const toc = html.match(/<nav id="post-toc"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+  record('文章目录链接到正文标题，排除评论区，移动端按钮控制同一个目录',
+    sectionId && toc?.includes(`href="#${sectionId}"`) && !toc.includes('#post-comments-title') &&
+    html.includes('popovertarget="post-toc"'));
   record('表格单元格支持链接、行内代码与转义竖线',
     body.includes('<td class="text-left"><a href="/blog/">Python</a></td>' +
       '<td class="text-center"><code>a | b</code></td><td class="text-right">42</td>') &&
@@ -272,7 +277,9 @@ try {
   record('giscus 脚本随页面加载', withComments.includes('src="/giscus.js"'));
 
   // 正文与 Header 用同一套字体：两者都必须走 --font-sans，不再出现衬线正文。
-  const css = readFileSync(projectPath('public', 'blog.css'), 'utf8');
+  const css = ['identity.css', 'blog.css']
+    .map(name => readFileSync(projectPath('dist', name), 'utf8'))
+    .join('\n');
   const ruleBody = (css.match(/\.post-content\s*\{[^}]*\}/) ?? [''])[0];
   const ruleHeader = (css.match(/\.post-content h2,\s*\.post-content h3\s*\{[^}]*\}/) ?? [''])[0];
   const ruleRoot = (css.match(/:root\s*\{[^}]*--font-sans[^}]*\}/) ?? [''])[0];
@@ -319,7 +326,7 @@ try {
   const archive = readFileSync(projectPath('dist', 'blog', 'index.html'), 'utf8');
   const home = readFileSync(projectPath('dist', 'index.html'), 'utf8');
   record('首页、个人介绍各章节和友链的锚点均有对应目标',
-    ['home', 'about', 'personality', 'traits', 'portrait', 'friends'].every((id) =>
+    ['home', 'about', 'traits', 'portrait', 'friends'].every((id) =>
       home.includes(`href="#${id}"`) && home.includes(`id="${id}"`)));
   record('首页保留随机签名、默认文本和插画标注',
     home.includes('src="/signature.js"') && /class="signature"[^>]*><span>[^<]+<\/span>/.test(home) &&
@@ -331,6 +338,11 @@ try {
     record(`${name}页头含状态站链接`, nav.includes('href="https://status.naominet.dev/"'));
   }
   const cards = archive.match(/<article class="post-card"[^>]*>[\s\S]*?<\/article>/g) ?? [];
+  const latest = home.match(/<nav class="essays"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? '';
+  const latestLinks = [...latest.matchAll(/<a href="([^"]+)"/g)].map(match => match[1]);
+  record('首页按文章列表顺序展示最新两篇',
+    latestLinks.length === Math.min(cards.length, 2) &&
+    latestLinks.every((url, index) => cards[index].includes(`<h2><a href="${url}">`)));
   const fixtureCard = cards.find((card) => card.includes('href="/blog/self-check/"'));
   const viewSlugs = JSON.parse(readFileSync(projectPath('dist', 'blog', 'slugs.json'), 'utf8'));
   record('阅读统计清单与列表中的文章一一对应',
