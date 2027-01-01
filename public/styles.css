@@ -339,6 +339,7 @@ body:has(.profile:hover) .reticle { visibility: hidden; }
   background: #16191f;
   line-height: 1.55;
 }
+.friend-link + .friend-link { margin-top: .75em; }
 .friend-link img { border-radius: .65rem; }
 .friend-link small { display: block; color: #a4a9b5; text-wrap: balance; }
 .friend-link svg { margin-left: auto; color: var(--ink); }
