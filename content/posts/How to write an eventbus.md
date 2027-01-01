@@ -11,7 +11,7 @@ category: 杂谈
 
 如标题所言，本文章将会简单介绍一下如何使用 <a href="https://wikipedia.org/wiki/Java">Java</a> 中的 反射 来进行一个 <a href="https://zh.wikipedia.org/wiki/%E4%BA%8B%E4%BB%B6%E9%A9%85%E5%8B%95%E7%A8%8B%E5%BC%8F%E8%A8%AD%E8%A8%88">EventBus</a> 的编写。  
 首先我们需要简单了解一下 Event 系统的架构。  
-Event 系统，本质上就是一个事件触发广播器。举个例子， A 在游玩<a href="https://zh.wikipedia.org/wiki/%E4%B8%96%E7%95%8C%E8%AE%A1%E5%88%92_%E7%BC%A4%E7%BA%B7%E8%88%9E%E5%8F%B0%EF%BC%81_feat._%E5%88%9D%E9%9F%B3%E6%9C%AA%E6%9D%A5">《プロジェクトセカイ カラフルステージ！ feat. 初音ミク》</a>的时候在<a href="https://www.youtube.com/watch?v=TbakFPc4ZTw">《怪獣になりたい》</a>的APPEND 38铺面中取得了ALL PERFECT的成绩，并且将这件事情发送到了小团体当中。 B 在得知这个消息之后回复了一句"🐉🖊"。
+Event 系统，本质上就是一个事件触发广播器。举个例子， A 在游玩<a href="https://zh.wikipedia.org/wiki/%E4%B8%96%E7%95%8C%E8%AE%A1%E5%88%92_%E7%BC%A4%E7%BA%B7%E8%88%9E%E5%8F%B0%EF%BC%81_feat._%E5%88%9D%E9%9F%B3%E6%9C%AA%E6%9D%A5">《プロジェクトセカイ カラフルステージ！ feat. 初音ミク》</a>的时候在<a href="https://www.youtube.com/watch?v=TbakFPc4ZTw">《怪獣になりたい》</a>的 APPEND 38 铺面中取得了ALL PERFECT的成绩，并且将这件事情发送到了小团体当中。 B 在得知这个消息之后回复了一句"🐉🖊"。
 
 假设此时小团体当中又加入了一位  C，而 C 在得知这件事情之后选择了将A 踢出<a href="https://zh.wikipedia.org/wiki/%E7%BE%A4%E7%BB%84">群聊</a>。那么对于 A 而言，他并不需要知道 B 和 C 会对这件事情做出什么反应，甚至不需要知道 B 和 C 的存在。他只需要将自己的成绩发送到群聊当中即可。  
 
@@ -409,7 +409,7 @@ public void unregister(Object listener) {
 
 由于我们的 EventHandler 当中持有一个指向 listener 的强引用，只要 EventBus 仍然可达，并且该 EventHandler 仍然被存储在 EventBus 当中，那么即使您在其他地方已经不再使用这个 listener，<a href="https://zh.wikipedia.org/wiki/%E5%9E%83%E5%9C%BE%E5%9B%9E%E6%94%B6_(%E8%A8%88%E7%AE%97%E6%A9%9F%E7%A7%91%E5%AD%B8)">GC</a> 也无法将其回收。
 
-久而久之，您便有可能获得一个非常精美的 <a href="https://zh.wikipedia.org/wiki/%E5%86%85%E5%AD%98%E6%B3%84%E6%BC%8F">Memory Leak<a>。
+久而久之，您便有可能获得一个非常精美的 <a href="https://zh.wikipedia.org/wiki/%E5%86%85%E5%AD%98%E6%B3%84%E6%BC%8F">Memory Leak</a>。
 
 ### Post
 
