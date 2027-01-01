@@ -29,12 +29,16 @@ const fixture = [
   '',
   '# 构建自检',
   '',
-  '> “写给<a href="/blog/">世界</a>的信  ',
+  '> “~~写给~~<a href="/blog/">世界</a>的信  ',
   '寄给<a href="/blog/">世界</a>的一封信 & 问候”',
   '',
   '段落软换行',
   '接在同一行。  ',
   '这里另起一行。',
+  '',
+  '原文~~旧版~~，~~**修订** [说明](/blog/)~~。',
+  '',
+  '~单个~、~~~三个~~~、\\~\\~转义\\~\\~、`~~代码~~`、~~未闭合',
   '',
   '> <a href="/blog/">第一行  ',
   '第二行\\',
@@ -196,6 +200,10 @@ try {
     body.includes('<blockquote><p><a href="/blog/">第一行<br />第二行<br />第三行<br />第四行</a></p></blockquote>'));
   record('普通段落区分软换行和行尾双空格',
     body.includes('<p>段落软换行 接在同一行。<br />这里另起一行。</p>'));
+  record('双波浪号支持多处删除线、加粗和链接',
+    body.includes('<p>原文<del>旧版</del>，<del><strong>修订</strong> <a href="/blog/">说明</a></del>。</p>'));
+  record('普通波浪号、转义、行内代码和未闭合标记保留原文',
+    body.includes('<p>~单个~、~~~三个~~~、~~转义~~、<code>~~代码~~</code>、~~未闭合</p>'));
   record('`<img src="images/…" align="center">` 解析为居中图片',
     /class="post-image post-image--center" src="\/images\/ZkmDefault\.png"/.test(body));
   record('Markdown 图片语法与 title 正常',

@@ -279,6 +279,11 @@ function renderInline(value) {
     }
     return ending.endsWith('  ') ? '<br />' : ' ';
   });
+  // 转义的波浪号作为正文保留，只有独立的双波浪号才能配对。
+  html = html.replace(/\\~/g, () => hold('~', '\u0004'));
+  html = html.replace(/(?<!~)~~(?!~)(.+?)(?<!~)~~(?!~)/g, (whole, text) =>
+    text.trim() ? '<del>' + text + '</del>' : whole,
+  );
   html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   html = html.replace(/__([^_]+)__/g, '<strong>$1</strong>');
   html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
