@@ -34,7 +34,10 @@ function tagsMarkup(tags) {
 }
 
 function postMeta(post) {
-  return `<time class="post-meta" datetime="${escapeAttribute(post.iso)}">${escapeHtml(formatPostTime(post))}</time>`;
+  return `<div class="post-meta">
+    <time datetime="${escapeAttribute(post.iso)}">${escapeHtml(formatPostTime(post))}</time>
+    <span data-views="${escapeAttribute(post.slug)}" hidden></span>
+  </div>`;
 }
 
 function postCard(post) {
@@ -97,6 +100,7 @@ export async function writeBlog(posts) {
   const directory = join(outputDirectory, 'blog');
   await mkdir(directory, { recursive: true });
   await writeFile(join(directory, 'index.html'), archivePage(posts));
+  await writeFile(join(directory, 'slugs.json'), JSON.stringify(posts.map(post => post.slug)));
 
   for (const post of posts) {
     const postDirectory = join(directory, post.slug);

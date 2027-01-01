@@ -11,6 +11,7 @@ import {
   sep,
 } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import views from '../api/views.js';
 
 const HOST = '127.0.0.1';
 const PORT = 4173;
@@ -134,17 +135,19 @@ if (!realRoot || !(await stat(realRoot)).isDirectory()) {
 }
 
 const server = createServer(async (request, response) => {
-  if (request.method !== 'GET' && request.method !== 'HEAD') {
-    sendText(response, 405, 'Method Not Allowed', { Allow: 'GET, HEAD' });
-    return;
-  }
-
   let requestUrl;
 
   try {
     requestUrl = new URL(request.url ?? '/', `http://${HOST}:${PORT}`);
   } catch {
     sendText(response, 400, 'Bad Request');
+    return;
+  }
+
+  if (requestUrl.pathname === '/api/views') return views(request, response);
+
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    sendText(response, 405, 'Method Not Allowed', { Allow: 'GET, HEAD' });
     return;
   }
 

@@ -197,7 +197,19 @@ html:not(.has-js) .theme-toggle, .icon-moon, [data-theme="light"] .icon-sun { di
 .post-card .icon-arrow { justify-self: end; color: var(--muted); width: 1.6rem; height: 1.6rem; }
 .post-card:is(:hover, :focus-within) :is(h2 a, .icon-arrow) { color: var(--accent); }
 .post-card p { margin: .6rem 0 0; color: var(--muted); line-height: 1.65; font-size: 1rem; }
-.post-meta { color: var(--muted); font-size: .9rem; line-height: 1.55; font-variant-numeric: tabular-nums; }
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .15em 1em;
+  color: var(--muted);
+  font-size: .9rem;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+.post-meta [data-views] { white-space: nowrap; }
+@media (width > 46rem) {
+  .post-card .post-meta { flex-direction: column; align-items: flex-end; }
+}
 .post-tags { display: flex; flex-wrap: wrap; gap: .35rem .9rem; margin-top: .75rem; color: var(--accent); font-size: .9rem; line-height: 1.55; }
 .post-tags span::before { content: '#'; }
 

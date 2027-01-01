@@ -30,6 +30,7 @@ export function pageTemplate({ title, description, content, active = 'blog', can
     <link rel="stylesheet" href="/identity.css" />
     <link rel="stylesheet" href="/blog.css" />
     ${publishedTime ? '<script src="/giscus.js" defer></script>' : '<script src="/search.js" defer></script>'}
+    ${active === 'blog' ? '<script src="/views.js" defer></script>' : ''}
     ${active === 'retro' ? '<link rel="stylesheet" href="/retro/retro.css" /><script type="module" src="/retro/launcher.js"></script>' : ''}
   </head>
   <body data-section="${escapeAttribute(active)}">

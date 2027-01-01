@@ -3,6 +3,11 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "framework": null,
+  "functions": {
+    "api/views.js": {
+      "includeFiles": "dist/blog/slugs.json"
+    }
+  },
   "headers": [
     {
       "source": "/images/(.*)",

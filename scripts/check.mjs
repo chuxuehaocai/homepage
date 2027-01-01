@@ -324,6 +324,15 @@ try {
   }
   const cards = archive.match(/<article class="post-card"[^>]*>[\s\S]*?<\/article>/g) ?? [];
   const fixtureCard = cards.find((card) => card.includes('href="/blog/self-check/"'));
+  const viewSlugs = JSON.parse(readFileSync(projectPath('dist', 'blog', 'slugs.json'), 'utf8'));
+  record('阅读统计清单与列表中的文章一一对应',
+    cards.length === viewSlugs.length && cards.every((card, index) =>
+      card.includes(`data-views="${viewSlugs[index]}" hidden`)));
+  record('正文与列表使用相同的阅读统计标识', html.includes('data-views="self-check" hidden') &&
+    fixtureCard?.includes('data-views="self-check" hidden') && viewSlugs.includes('随笔'));
+  record('阅读统计脚本只加载在文章和列表中',
+    [html, archive].every(page => page.includes('src="/views.js"')) &&
+    [home, retro].every(page => !page.includes('src="/views.js"')));
   record('列表摘要可见且可搜索，保留开头段落、换行和链接文字',
     fixtureCard?.includes('data-search="“写给世界的信 寄给世界的一封信 &amp; 问候”"') &&
     fixtureCard.includes('<p>“写给世界的信<br />寄给世界的一封信 &amp; 问候”</p>'));
